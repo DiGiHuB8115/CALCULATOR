@@ -1,0 +1,2516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0b0f19">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Digi Calc Pro">
+    <link rel="manifest" href="manifest.json">
+    <title>Digi Calculator Pro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&family=Noto+Sans+Malayalam:wght@500;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', 'Inter', 'Noto Sans Malayalam', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            background-color: #0b0f19;
+            color: #ffffff;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+            width: 100%;
+            min-height: 100%;
+        }
+
+        .app-shell {
+            max-width: 460px;
+            width: 100%;
+            margin: 0 auto;
+            background-color: #0b0f19;
+            min-height: 100vh;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.9);
+        }
+
+        /* Calculator Screen */
+        .calculator-screen {
+            height: 100vh;
+            height: 100dvh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 16px 16px 12px 16px;
+            background: linear-gradient(185deg, #e5e7eb 0%, #9ca3af 50%, #4b5563 100%);
+        }
+
+        .calc-top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 5px;
+        }
+
+        .brand-logo {
+            font-size: 1.25rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            color: #111827;
+            text-shadow: 0 1px 1px rgba(255,255,255,0.6);
+        }
+
+        .brand-sub {
+            font-size: 0.65rem;
+            color: #1f2937;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+        }
+
+        .solar-panel {
+            width: 75px;
+            height: 22px;
+            background: #111;
+            border: 2px solid #374151;
+            border-radius: 4px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2px;
+            padding: 2px;
+            box-shadow: inset 0 1px 3px #000;
+        }
+
+        .solar-cell {
+            background: #1e293b;
+            border-radius: 1px;
+        }
+
+        .lcd-frame {
+            background: #1f2937;
+            padding: 8px;
+            border-radius: 12px;
+            border: 3px solid #374151;
+            box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.9), 0 2px 4px rgba(255,255,255,0.1);
+            margin: 8px 0;
+        }
+
+        .lcd-screen {
+            background: #9ebb98;
+            color: #0f1710;
+            padding: 10px 14px;
+            border-radius: 6px;
+            text-align: right;
+            font-family: 'JetBrains Mono', monospace;
+            box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.4);
+            min-height: 85px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        #prev-calc {
+            font-size: 0.9rem;
+            font-weight: 700;
+            opacity: 0.8;
+            min-height: 18px;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        #main-display {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Live English Words & Live Numeric Total Bar */
+        .sticky-total-bar {
+            background: #1f2937;
+            padding: 8px 12px;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            border: 1px solid #4b5563;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: transform 0.05s, border-color 0.2s;
+        }
+
+        .sticky-total-bar:active {
+            transform: scale(0.98);
+            border-color: #38bdf8;
+        }
+
+        .sticky-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sticky-total-label {
+            font-size: 0.68rem;
+            color: #9ca3af;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-weight: 700;
+        }
+
+        .live-num-pill {
+            font-size: 0.8rem;
+            background: #0f172a;
+            color: #10b981;
+            padding: 2px 8px;
+            border-radius: 4px;
+            border: 1px solid #065f46;
+            font-weight: 800;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .sticky-total-words {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #38bdf8;
+            text-transform: capitalize;
+            line-height: 1.25;
+            min-height: 1.25em;
+            word-break: break-word;
+        }
+
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            flex-grow: 1;
+            max-height: 55vh;
+        }
+
+        .key {
+            border: none;
+            border-radius: 8px;
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #f9fafb;
+            background: linear-gradient(180deg, #374151 0%, #1f2937 100%);
+            box-shadow: 0 4px 0 #111827, 0 4px 6px rgba(0,0,0,0.5);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.05s, box-shadow 0.05s;
+        }
+
+        .key:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #111827, 0 2px 3px rgba(0,0,0,0.5);
+        }
+
+        .key.op {
+            background: linear-gradient(180deg, #4b5563 0%, #374151 100%);
+            color: #38bdf8;
+            font-size: 1.45rem;
+        }
+
+        .key.mem {
+            background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+            box-shadow: 0 4px 0 #075985, 0 4px 6px rgba(0,0,0,0.5);
+            color: #ffffff;
+            font-size: 1.25rem;
+        }
+
+        .key.mem:active { box-shadow: 0 1px 0 #075985; }
+
+        .key.clear {
+            background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+            box-shadow: 0 4px 0 #7f1d1d, 0 4px 6px rgba(0,0,0,0.5);
+        }
+
+        .key.clear:active { box-shadow: 0 1px 0 #7f1d1d; }
+
+        .key.del {
+            background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+            box-shadow: 0 4px 0 #78350f, 0 4px 6px rgba(0,0,0,0.5);
+            font-size: 1.05rem;
+        }
+
+        .key.del:active { box-shadow: 0 1px 0 #78350f; }
+
+        .key.equal {
+            background: linear-gradient(180deg, #10b981 0%, #047857 100%);
+            box-shadow: 0 4px 0 #065f46, 0 4px 6px rgba(0,0,0,0.5);
+            font-size: 1.55rem;
+        }
+
+        .key.equal:active { box-shadow: 0 1px 0 #065f46; }
+
+        .bottom-brand-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 10px;
+        }
+
+        .silver-lettering {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-size: 1rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            background: linear-gradient(180deg, #ffffff 0%, #e5e7eb 35%, #9ca3af 55%, #f9fafb 85%, #d1d5db 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0px 1.5px 1px rgba(0, 0, 0, 0.85));
+        }
+
+        .swipe-hint {
+            font-size: 0.68rem;
+            color: #e5e7eb;
+            letter-spacing: 1px;
+            font-weight: 700;
+        }
+
+        /* Modern Professional Receipt & Billing Section */
+        .bill-section {
+            min-height: 100vh;
+            background: #0b0f19;
+            padding: 20px 12px 50px 12px;
+        }
+
+        .receipt-card {
+            background: #ffffff;
+            color: #0f172a;
+            border-radius: 14px;
+            box-shadow: 0 14px 35px rgba(0, 0, 0, 0.75);
+            overflow: hidden;
+            border: 1.5px solid #cbd5e1;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .receipt-top-banner {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 65%, #064e3b 100%);
+            color: #ffffff;
+            padding: 18px 20px 14px 20px;
+            border-bottom: 3px solid #10b981;
+        }
+
+        .logo-box {
+            text-align: center;
+            padding: 8px;
+            border: 1px dashed rgba(255, 255, 255, 0.35);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.06);
+            transition: background 0.2s;
+        }
+
+        .logo-box:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        #logo-preview {
+            max-width: 130px;
+            max-height: 54px;
+            display: none;
+            margin: 0 auto;
+            border-radius: 6px;
+        }
+
+        .logo-hint {
+            font-size: 0.78rem;
+            color: #cbd5e1;
+            font-weight: 600;
+        }
+
+        .bill-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 8px;
+        }
+
+        .bill-title-wrap h2 {
+            font-size: 1.28rem;
+            letter-spacing: 1.5px;
+            font-weight: 900;
+            color: #ffffff;
+            text-transform: uppercase;
+        }
+
+        .bill-badge {
+            display: inline-block;
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #34d399;
+            background: rgba(16, 185, 129, 0.16);
+            padding: 2px 10px;
+            border-radius: 4px;
+            margin-top: 2px;
+        }
+
+        .bill-datetime-row {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #e2e8f0;
+            font-family: 'JetBrains Mono', monospace;
+            border-top: 1px dashed rgba(255, 255, 255, 0.25);
+            padding-top: 8px;
+        }
+
+        .receipt-body {
+            padding: 18px 20px;
+        }
+
+        .customer-details-box {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .field-group {
+            width: 100%;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 0.68rem;
+            font-weight: 800;
+            color: #475569;
+            letter-spacing: 0.8px;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+
+        .cust-input {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            background: #ffffff;
+            color: #0f172a;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .cust-input::placeholder {
+            text-transform: uppercase;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #94a3b8;
+        }
+
+        .cust-input:focus {
+            outline: none;
+            border-color: #0284c7;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+        }
+
+        .mobile-input-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            width: 100%;
+        }
+
+        .country-code-wrap {
+            display: flex;
+            align-items: center;
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 0 8px;
+            width: 80px;
+            flex-shrink: 0;
+        }
+
+        .country-code-wrap:focus-within {
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+        }
+
+        .plus-prefix {
+            font-weight: 800;
+            font-size: 1rem;
+            color: #059669;
+            font-family: 'JetBrains Mono', monospace;
+            margin-right: 2px;
+        }
+
+        .country-code-input {
+            width: 100%;
+            border: none;
+            background: transparent;
+            padding: 9px 0;
+            font-size: 1rem;
+            font-weight: 800;
+            font-family: 'JetBrains Mono', monospace;
+            color: #0f172a;
+        }
+
+        .country-code-input:focus {
+            outline: none;
+        }
+
+        .mobile-num-input {
+            flex: 1;
+            min-width: 0;
+            padding: 9px 12px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            background: #ffffff;
+            color: #0f172a;
+            letter-spacing: 0.8px;
+        }
+
+        .mobile-num-input::placeholder {
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #94a3b8;
+            letter-spacing: normal;
+        }
+
+        .mobile-num-input:focus {
+            outline: none;
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+        }
+
+        /* Clean Modern Itemized Ledger with Strict Left/Right Alignment */
+        .ledger-container {
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            background: #ffffff;
+            margin-bottom: 14px;
+            overflow: hidden;
+        }
+
+        .ledger-header {
+            display: grid;
+            grid-template-columns: 1fr 125px;
+            background: #f1f5f9;
+            border-bottom: 1.5px solid #cbd5e1;
+            padding: 10px 14px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: #334155;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .ledger-header span:last-child {
+            text-align: right;
+            border-left: 1px solid #cbd5e1;
+            padding-left: 10px;
+        }
+
+        .ledger-rows {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .ledger-row {
+            display: grid;
+            grid-template-columns: 1fr 125px;
+            border-bottom: 1px solid #e2e8f0;
+            align-items: center;
+            min-height: 52px;
+            background: #ffffff;
+        }
+
+        .ledger-row:last-child {
+            border-bottom: none;
+        }
+
+        .ledger-row.active-row {
+            background: #f0f9ff;
+        }
+
+        .ledger-left {
+            padding: 8px 10px 8px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            width: 100%;
+        }
+
+        .desc-input-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            width: 100%;
+        }
+
+        .desc-input {
+            flex: 1;
+            min-width: 0;
+            width: 100%;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 7px;
+            padding: 7px 10px;
+            font-size: 0.94rem;
+            font-weight: 700;
+            color: #0f172a;
+            background: #ffffff;
+        }
+
+        .desc-input:focus {
+            outline: none;
+            border-color: #0284c7;
+            box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.15);
+        }
+
+        .row-toggle-btn {
+            border: none;
+            border-radius: 8px;
+            width: 38px;
+            height: 38px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            cursor: pointer;
+            flex-shrink: 0;
+            color: #ffffff;
+            background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
+            box-shadow: 0 2px 4px rgba(2, 132, 199, 0.35);
+            transition: transform 0.15s ease, background 0.2s ease;
+        }
+
+        .row-toggle-btn:active {
+            transform: scale(0.95);
+        }
+
+        .row-toggle-btn.mode-draw {
+            background: linear-gradient(180deg, #8b5cf6 0%, #6d28d9 100%);
+        }
+
+        .row-toggle-btn.listening {
+            background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+            animation: pulseMic 1s infinite;
+        }
+
+        .toggle-sub-tag {
+            font-size: 0.46rem;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+            line-height: 1;
+            margin-top: 1px;
+        }
+
+        .handwriting-thumb {
+            max-height: 40px;
+            max-width: 100%;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            background: #fff;
+            margin-top: 2px;
+            display: block;
+        }
+
+        .ledger-right {
+            padding: 8px 14px 8px 10px;
+            text-align: right;
+            border-left: 1px solid #e2e8f0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #0f172a;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-end;
+            word-break: break-all;
+        }
+
+        .ledger-right.negative-amt,
+        .ledger-right.negative-amt .ledger-op-tag {
+            color: #dc2626 !important;
+        }
+
+        .ledger-op-tag {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: #0284c7;
+            margin-right: 4px;
+        }
+
+        .total-summary-box {
+            background: linear-gradient(135deg, #f0fdf4 0%, #ecfeff 100%);
+            border: 1.5px solid #86efac;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+        }
+
+        .total-summary-box.negative-total {
+            background: linear-gradient(135deg, #fef2f2 0%, #fff1f2 100%);
+            border-color: #fca5a5;
+        }
+
+        .bill-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: #0f172a;
+        }
+
+        .bill-total span:last-child {
+            font-family: 'JetBrains Mono', monospace;
+            color: #047857;
+            font-size: 1.48rem;
+            text-align: right;
+        }
+
+        .total-summary-box.negative-total .bill-total span:last-child {
+            color: #dc2626;
+        }
+
+        .bill-total-words {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: #0369a1;
+            text-align: left;
+            margin-top: 4px;
+            text-transform: capitalize;
+            cursor: pointer;
+            line-height: 1.35;
+        }
+
+        .total-summary-box.negative-total .bill-total-words {
+            color: #b91c1c;
+        }
+
+        /* Payment & UPI Details Strip */
+        .payment-strip {
+            background: #f8fafc;
+            border: 1px dashed #94a3b8;
+            border-radius: 8px;
+            padding: 9px 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.76rem;
+            color: #334155;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .payment-strip-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .payment-strip-row span:first-child {
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .payment-strip-row span:last-child {
+            color: #0f172a;
+            font-weight: 800;
+        }
+
+        .receipt-footer-bar {
+            background: #f1f5f9;
+            border-top: 1px solid #cbd5e1;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: #475569;
+        }
+
+        /* Clean Export / Print State */
+        .receipt-card.export-clean .logo-box:not(.has-logo),
+        .receipt-card.export-clean .row-toggle-btn,
+        .receipt-card.export-clean .field-label {
+            display: none !important;
+        }
+
+        .receipt-card.export-clean .customer-details-box {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            padding: 10px 14px;
+            gap: 4px;
+        }
+
+        .receipt-card.export-clean .cust-input,
+        .receipt-card.export-clean .mobile-num-input,
+        .receipt-card.export-clean .country-code-wrap,
+        .receipt-card.export-clean .desc-input {
+            border: none !important;
+            background: transparent !important;
+            padding: 2px 0 !important;
+            box-shadow: none !important;
+        }
+
+        .receipt-card.export-clean .ledger-row.active-row {
+            background: #ffffff !important;
+        }
+
+        @keyframes pulseMic {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.45; }
+        }
+
+        /* 3 Top + 3 Bottom Tactile Switches */
+        .switch-dock {
+            width: 100%;
+            margin: 18px auto 0 auto;
+            background: #1f2937;
+            border: 1px solid #374151;
+            border-radius: 12px;
+            padding: 14px 12px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.6);
+        }
+
+        .mini-switch {
+            height: 62px;
+            border: none;
+            border-radius: 10px;
+            color: #ffffff;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            transition: transform 0.06s, box-shadow 0.06s;
+            padding: 4px;
+        }
+
+        .mini-switch .sw-icon {
+            font-size: 1.25rem;
+            line-height: 1;
+        }
+
+        .mini-switch:active {
+            transform: translateY(4px);
+        }
+
+        .sw-pin {
+            background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+            box-shadow: 0 4px 0 #064e3b, 0 4px 6px rgba(0,0,0,0.5);
+        }
+        .sw-pin:active { box-shadow: 0 0 0 #064e3b; }
+
+        .sw-copy {
+            background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
+            box-shadow: 0 4px 0 #0c4a6e, 0 4px 6px rgba(0,0,0,0.5);
+        }
+        .sw-copy:active { box-shadow: 0 0 0 #0c4a6e; }
+
+        .sw-wa {
+            background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+            box-shadow: 0 4px 0 #14532d, 0 4px 6px rgba(0,0,0,0.5);
+        }
+        .sw-wa:active { box-shadow: 0 0 0 #14532d; }
+
+        .sw-print {
+            background: linear-gradient(180deg, #6b7280 0%, #4b5563 100%);
+            box-shadow: 0 4px 0 #1f2937, 0 4px 6px rgba(0,0,0,0.5);
+        }
+        .sw-print:active { box-shadow: 0 0 0 #1f2937; }
+
+        .sw-gemini {
+            background: linear-gradient(135deg, #2563eb 0%, #7c3aed 55%, #db2777 100%);
+            box-shadow: 0 4px 0 #311042, 0 4px 8px rgba(124, 58, 237, 0.45);
+        }
+        .sw-gemini:active { box-shadow: 0 0 0 #311042; }
+
+        .sw-clear {
+            background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+            box-shadow: 0 4px 0 #7f1d1d, 0 4px 6px rgba(0,0,0,0.5);
+        }
+        .sw-clear:active { box-shadow: 0 0 0 #7f1d1d; }
+
+        /* Colorful Pinned Sticky Notepad Section */
+        .notepad-board {
+            width: 100%;
+            margin: 22px auto 0 auto;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 18px 14px 22px 14px;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.6);
+        }
+
+        .notepad-board-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed #475569;
+        }
+
+        .notepad-board-title {
+            font-size: 0.95rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: #f8fafc;
+            text-transform: uppercase;
+        }
+
+        .notepad-count-badge {
+            background: #0f172a;
+            color: #38bdf8;
+            font-size: 0.75rem;
+            font-weight: 800;
+            padding: 3px 10px;
+            border-radius: 12px;
+            border: 1px solid #38bdf8;
+        }
+
+        .notes-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .sticky-note {
+            position: relative;
+            padding: 20px 14px 14px 14px;
+            border-radius: 3px 3px 14px 3px;
+            color: #1f2937;
+            box-shadow:
+                0 6px 12px rgba(0, 0, 0, 0.45),
+                inset 0 -12px 20px rgba(0, 0, 0, 0.04);
+            transition: transform 0.15s ease;
+            background-image: repeating-linear-gradient(
+                transparent,
+                transparent 23px,
+                rgba(0, 0, 0, 0.07) 24px
+            );
+        }
+
+        .sticky-note:nth-child(odd) {
+            transform: rotate(-0.5deg);
+        }
+
+        .sticky-note:nth-child(even) {
+            transform: rotate(0.5deg);
+        }
+
+        .note-yellow { background-color: #fef08a; border-left: 5px solid #eab308; }
+        .note-pink   { background-color: #fbcfe8; border-left: 5px solid #ec4899; }
+        .note-blue   { background-color: #bae6fd; border-left: 5px solid #0284c7; }
+        .note-green  { background-color: #bbf7d0; border-left: 5px solid #16a34a; }
+        .note-peach  { background-color: #fed7aa; border-left: 5px solid #ea580c; }
+
+        .red-pin {
+            position: absolute;
+            top: -9px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #ff7b7b 0%, #dc2626 55%, #7f1d1d 100%);
+            box-shadow:
+                0 4px 5px rgba(0, 0, 0, 0.55),
+                inset 0 2px 3px rgba(255, 255, 255, 0.6);
+            z-index: 5;
+        }
+
+        .red-pin::after {
+            content: "";
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #fca5a5, #b91c1c);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.4);
+        }
+
+        .note-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+
+        .note-cust-name {
+            font-size: 1.02rem;
+            font-weight: 900;
+            color: #111827;
+            text-transform: uppercase;
+            word-break: break-word;
+        }
+
+        .note-cust-phone {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #047857;
+            font-family: 'JetBrains Mono', monospace;
+            margin-bottom: 4px;
+        }
+
+        .note-breakdown {
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 6px;
+            padding: 6px 8px;
+            margin-bottom: 8px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .note-breakdown-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 3px 0;
+            border-bottom: 1px dashed rgba(0,0,0,0.12);
+        }
+
+        .note-breakdown-row:last-child {
+            border-bottom: none;
+        }
+
+        .note-delete-btn {
+            background: #dc2626;
+            color: #ffffff;
+            border: none;
+            border-radius: 5px;
+            padding: 4px 9px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.25);
+            flex-shrink: 0;
+        }
+
+        .note-delete-btn:active {
+            transform: scale(0.94);
+        }
+
+        .note-datetime {
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: #4b5563;
+            margin-bottom: 8px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .note-amount-box {
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 6px;
+            padding: 8px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            border: 1px dashed rgba(0,0,0,0.2);
+        }
+
+        .note-amount-num {
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: #0f172a;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .note-amount-words {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #0369a1;
+            text-transform: capitalize;
+            margin-top: 2px;
+        }
+
+        .note-recalc-tag {
+            font-size: 0.68rem;
+            font-weight: 800;
+            background: #111827;
+            color: #38bdf8;
+            padding: 3px 7px;
+            border-radius: 4px;
+            white-space: nowrap;
+        }
+
+        .empty-notes-msg {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 0.85rem;
+            padding: 16px 8px;
+            font-style: italic;
+        }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.82);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            padding: 16px;
+        }
+
+        .modal-box {
+            background: #1f2937;
+            border: 2px solid #4b5563;
+            border-radius: 14px;
+            padding: 18px;
+            max-width: 350px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.85);
+        }
+
+        .modal-title {
+            font-size: 1.08rem;
+            font-weight: 800;
+            color: #f9fafb;
+            margin-bottom: 8px;
+        }
+
+        .modal-desc {
+            font-size: 0.86rem;
+            color: #d1d5db;
+            margin-bottom: 14px;
+            line-height: 1.4;
+        }
+
+        .gemini-input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #6b7280;
+            background: #111827;
+            color: #ffffff;
+            font-size: 0.95rem;
+            margin-bottom: 12px;
+        }
+
+        .lang-select {
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid #6b7280;
+            background: #111827;
+            color: #38bdf8;
+            font-size: 0.88rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .draw-canvas {
+            background: #ffffff;
+            border: 2px solid #38bdf8;
+            border-radius: 8px;
+            width: 100%;
+            height: 160px;
+            touch-action: none;
+            cursor: crosshair;
+            margin-bottom: 12px;
+        }
+
+        .modal-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .modal-btn {
+            padding: 11px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .modal-btn-no {
+            background: #4b5563;
+            color: #ffffff;
+        }
+
+        .modal-btn-yes {
+            background: #dc2626;
+            color: #ffffff;
+        }
+
+        .modal-btn-gemini {
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            color: #ffffff;
+        }
+
+        /* Toast Notification */
+        #toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #111827;
+            color: #38bdf8;
+            border: 1px solid #38bdf8;
+            padding: 10px 18px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s;
+            z-index: 9999;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+            text-align: center;
+            max-width: 90%;
+        }
+
+        /* High-Contrast Clean A6 / Thermal Print Layout */
+        @media print {
+            @page {
+                size: auto;
+                margin: 6mm;
+            }
+            html, body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                height: auto !important;
+                overflow: visible !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .app-shell {
+                max-width: 100% !important;
+                box-shadow: none !important;
+                background: #ffffff !important;
+            }
+            .calculator-screen,
+            .switch-dock,
+            .notepad-board,
+            .row-toggle-btn,
+            .field-label,
+            #toast,
+            .modal-overlay {
+                display: none !important;
+            }
+            .bill-section {
+                padding: 0 !important;
+                background: #ffffff !important;
+                min-height: auto !important;
+                display: flex !important;
+                justify-content: center !important;
+            }
+            .receipt-card {
+                box-shadow: none !important;
+                border: 1.5px solid #334155 !important;
+                border-radius: 10px !important;
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 auto !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
+            .receipt-top-banner {
+                background: #0f172a !important;
+                color: #ffffff !important;
+                padding: 14px 18px 12px 18px !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .logo-box:not(.has-logo) {
+                display: none !important;
+            }
+            .receipt-body {
+                padding: 14px 18px !important;
+            }
+            .customer-details-box {
+                padding: 8px 12px !important;
+                gap: 4px !important;
+                background: #f8fafc !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .cust-input, .mobile-num-input, .country-code-wrap, .desc-input {
+                border: none !important;
+                background: transparent !important;
+                padding: 1px 0 !important;
+                color: #000000 !important;
+            }
+            .ledger-header, .ledger-row {
+                grid-template-columns: 1fr 125px !important;
+            }
+            .ledger-row.active-row {
+                background: #ffffff !important;
+            }
+            .ledger-right.negative-amt,
+            .ledger-right.negative-amt .ledger-op-tag,
+            .total-summary-box.negative-total .bill-total span:last-child {
+                color: #dc2626 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .total-summary-box {
+                background: #f0fdf4 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .total-summary-box.negative-total {
+                background: #fef2f2 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .receipt-footer-bar {
+                padding: 8px 18px !important;
+                background: #f1f5f9 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toast">Copied!</div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal-overlay" id="delete-modal">
+        <div class="modal-box">
+            <div class="modal-title">Delete Note?</div>
+            <div class="modal-desc" id="delete-modal-text">Are you sure you want to delete this saved note?</div>
+            <div class="modal-actions">
+                <button class="modal-btn modal-btn-no" onclick="closeDeleteModal()">NO</button>
+                <button class="modal-btn modal-btn-yes" onclick="confirmDeleteNote()">YES, DELETE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Handwriting / Finger Sketch Pad Modal -->
+    <div class="modal-overlay" id="draw-modal">
+        <div class="modal-box">
+            <div class="modal-title">✍️ കൈകൊണ്ട് എഴുതുക (Handwriting)</div>
+            <div class="modal-desc">മലയാളത്തിലോ ഇംഗ്ലീഷിലോ താഴെ എഴുതുക:</div>
+            <canvas id="handwriting-canvas" class="draw-canvas" width="310" height="160"></canvas>
+            <div class="modal-actions">
+                <button class="modal-btn modal-btn-no" onclick="clearCanvas()">CLEAR PAD</button>
+                <button class="modal-btn modal-btn-gemini" onclick="saveHandwritingToRow()">DONE & ATTACH</button>
+            </div>
+            <button class="modal-btn modal-btn-no" style="width:100%; margin-top:8px;" onclick="closeDrawModal()">CANCEL</button>
+        </div>
+    </div>
+
+    <!-- Ask Gemini Quick Voice / Command Modal -->
+    <div class="modal-overlay" id="gemini-modal">
+        <div class="modal-box">
+            <div class="modal-title">✨ Ask Gemini Assistant</div>
+            <div class="modal-desc" id="gemini-modal-desc">Select language & speak or type a calculation or item note:</div>
+            <select id="voice-lang-select" class="lang-select">
+                <option value="ml-IN" selected>മലയാളം (Malayalam)</option>
+                <option value="en-IN">English (India)</option>
+                <option value="hi-IN">हिन्दी (Hindi)</option>
+                <option value="ta-IN">தமிழ் (Tamil)</option>
+                <option value="ar-SA">العربية (Arabic)</option>
+            </select>
+            <input type="text" id="gemini-command-input" class="gemini-input" placeholder="ഉദാ: 250 + 450 അല്ലെങ്കിൽ ചായ...">
+            <div class="modal-actions">
+                <button class="modal-btn modal-btn-no" onclick="closeGeminiModal()">CLOSE</button>
+                <button class="modal-btn modal-btn-gemini" onclick="startGeminiVoice()">🎤 SPEAK</button>
+            </div>
+            <button class="modal-btn modal-btn-gemini" style="width:100%; margin-top:10px;" onclick="runGeminiCommand()">APPLY</button>
+        </div>
+    </div>
+
+    <div class="app-shell">
+        <div class="calculator-screen">
+            <div>
+                <div class="calc-top-bar">
+                    <div>
+                        <div class="brand-logo">CASIO</div>
+                        <div class="brand-sub">ELECTRONIC CALCULATOR</div>
+                    </div>
+                    <div class="solar-panel">
+                        <div class="solar-cell"></div><div class="solar-cell"></div><div class="solar-cell"></div><div class="solar-cell"></div>
+                    </div>
+                </div>
+
+                <div class="lcd-frame">
+                    <div class="lcd-screen">
+                        <div id="prev-calc"></div>
+                        <div id="main-display">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live English Words (Tap to Copy) + Live Numeric Value on Right -->
+            <div class="sticky-total-bar" onclick="copyLiveEnglish()">
+                <div class="sticky-header">
+                    <span class="sticky-total-label">Live English (Tap to Copy)</span>
+                    <span class="live-num-pill" id="live-num-pill">0</span>
+                </div>
+                <div class="sticky-total-words" id="live-english-words">Zero</div>
+            </div>
+
+            <div class="keypad">
+                <button class="key clear" onclick="pressKey(() => clearAll())">AC</button>
+                <button class="key del" onclick="pressKey(() => deleteLast())">DEL</button>
+                <button class="key mem" onclick="pressKey(() => saveToBill())" title="Pin to Notepad">M</button>
+                <button class="key op" onclick="pressKey(() => setOp('/'))">÷</button>
+
+                <button class="key" onclick="pressKey(() => addNum('7'))">7</button>
+                <button class="key" onclick="pressKey(() => addNum('8'))">8</button>
+                <button class="key" onclick="pressKey(() => addNum('9'))">9</button>
+                <button class="key op" onclick="pressKey(() => setOp('*'))">×</button>
+
+                <button class="key" onclick="pressKey(() => addNum('4'))">4</button>
+                <button class="key" onclick="pressKey(() => addNum('5'))">5</button>
+                <button class="key" onclick="pressKey(() => addNum('6'))">6</button>
+                <button class="key op" onclick="pressKey(() => setOp('-'))">−</button>
+
+                <button class="key" onclick="pressKey(() => addNum('1'))">1</button>
+                <button class="key" onclick="pressKey(() => addNum('2'))">2</button>
+                <button class="key" onclick="pressKey(() => addNum('3'))">3</button>
+                <button class="key op" onclick="pressKey(() => setOp('+'))">+</button>
+
+                <button class="key" onclick="pressKey(() => addNum('0'))">0</button>
+                <button class="key" onclick="pressKey(() => addNum('00'))">00</button>
+                <button class="key" onclick="pressKey(() => addNum('.'))">.</button>
+                <button class="key equal" onclick="pressKey(() => compute())">=</button>
+            </div>
+
+            <div class="bottom-brand-bar">
+                <span class="silver-lettering">Digi Calculator Pro</span>
+                <span class="swipe-hint">▲ SWIPE UP FOR BILL</span>
+            </div>
+        </div>
+
+        <div class="bill-section">
+            <!-- High-Resolution Professional Receipt Card -->
+            <div class="receipt-card" id="receipt-area">
+                <div class="receipt-top-banner">
+                    <input type="file" id="logo-file" accept="image/*" style="display:none" onchange="uploadLogo(event)">
+                    <div class="logo-box" id="logo-box" onclick="document.getElementById('logo-file').click()">
+                        <img id="logo-preview" alt="Business Logo">
+                        <div class="logo-hint" id="logo-hint">+ Tap to Add Business Logo</div>
+                    </div>
+
+                    <div class="bill-header">
+                        <div class="bill-title-wrap">
+                            <h2>DIGI CALCULATOR PRO</h2>
+                            <span class="bill-badge">DiGi HuB • Payment Receipt</span>
+                        </div>
+                        <div class="bill-datetime-row">
+                            <span id="bill-date"></span>
+                            <span id="bill-time"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="receipt-body">
+                    <!-- Customer Name & Mobile Number with Automatic +91 -->
+                    <div class="customer-details-box">
+                        <div class="field-group">
+                            <label class="field-label" for="cust-name">Customer / Bill Title</label>
+                            <input type="text" id="cust-name" class="cust-input" placeholder="ENTER CUSTOMER NAME (ALL CAPS)" oninput="this.value = this.value.toUpperCase()">
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="cust-mobile">WhatsApp Mobile Number</label>
+                            <div class="mobile-input-row">
+                                <div class="country-code-wrap" title="Country Code (Default +91)">
+                                    <span class="plus-prefix">+</span>
+                                    <input type="tel" id="country-code" class="country-code-input" value="91" maxlength="4" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                                </div>
+                                <input type="tel" id="cust-mobile" class="mobile-num-input" placeholder="Enter mobile number" maxlength="15" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Itemized Description & Amount Table -->
+                    <div class="ledger-container">
+                        <div class="ledger-header">
+                            <span>വിവരങ്ങൾ (Description)</span>
+                            <span>തുക (Amount)</span>
+                        </div>
+                        <div class="ledger-rows" id="ledger-rows">
+                            <!-- Dynamic vertical tape rows rendered here -->
+                        </div>
+                    </div>
+
+                    <!-- Grand Total Box -->
+                    <div class="total-summary-box" id="total-summary-box">
+                        <div class="bill-total">
+                            <span>GRAND TOTAL</span>
+                            <span id="grand-total">0</span>
+                        </div>
+                        <div class="bill-total-words" id="bill-total-words" onclick="copyGrandTotalEnglish()">Zero</div>
+                    </div>
+
+                    <!-- Payment & Contact Info -->
+                    <div class="payment-strip">
+                        <div class="payment-strip-row">
+                            <span>UPI / GPay ID:</span>
+                            <span>8289828115@federal</span>
+                        </div>
+                        <div class="payment-strip-row">
+                            <span>Contact:</span>
+                            <span>+91 82898 28115</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="receipt-footer-bar">
+                    <span>THANK YOU FOR YOUR BUSINESS</span>
+                    <span>DiGi HuB</span>
+                </div>
+            </div>
+
+            <!-- 3 Top + 3 Bottom Tactile Switches -->
+            <div class="switch-dock">
+                <button class="mini-switch sw-pin" onclick="pressKey(() => saveToBill())" title="Pin to Notepad">
+                    <span class="sw-icon">📌</span>
+                    <span>PIN</span>
+                </button>
+                <button class="mini-switch sw-copy" onclick="pressKey(() => copyBill())" title="Copy Formatted Receipt">
+                    <span class="sw-icon">📋</span>
+                    <span>COPY</span>
+                </button>
+                <button class="mini-switch sw-wa" onclick="pressKey(() => shareReceiptPNGToWhatsApp())" title="Send High-Res PNG Receipt to WhatsApp">
+                    <span class="sw-icon">💬</span>
+                    <span>WHATSAPP</span>
+                </button>
+                <button class="mini-switch sw-print" onclick="pressKey(() => printReceipt())" title="Print or Save PDF">
+                    <span class="sw-icon">🖨️</span>
+                    <span>PRINT</span>
+                </button>
+                <button class="mini-switch sw-gemini" onclick="pressKey(() => openGeminiModal())" title="Ask Gemini">
+                    <span class="sw-icon">✨</span>
+                    <span>GEMINI</span>
+                </button>
+                <button class="mini-switch sw-clear" onclick="pressKey(() => askClearAll())" title="Clear All">
+                    <span class="sw-icon">🗑️</span>
+                    <span>CLEAR</span>
+                </button>
+            </div>
+
+            <!-- Colorful Pinned Sticky Notepad Section -->
+            <div class="notepad-board">
+                <div class="notepad-board-header">
+                    <span class="notepad-board-title">📌 Saved Sticky Notes</span>
+                    <span class="notepad-count-badge" id="notes-count">0 Notes</span>
+                </div>
+                <div class="notes-grid" id="bill-items">
+                    <div class="empty-notes-msg">No saved notes yet. Press M or PIN to save here!</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let current = '0';
+        let previous = '';
+        let operator = null;
+
+        let tapeEntries = [];
+        let activeDesc = '';
+        let activeSketch = '';
+        let activeToggleMode = 'voice';
+        let activeDrawRowIndex = -1;
+
+        let billRecords = JSON.parse(localStorage.getItem('digiCalcNotesV5')) || [];
+        let pendingDeleteIndex = null;
+        let isClearingAll = false;
+
+        const noteColors = ['note-yellow', 'note-pink', 'note-blue', 'note-green', 'note-peach'];
+
+        const mainDisp = document.getElementById('main-display');
+        const prevDisp = document.getElementById('prev-calc');
+        const liveEnglishWords = document.getElementById('live-english-words');
+        const liveNumPill = document.getElementById('live-num-pill');
+
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx;
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.style.opacity = '1';
+            setTimeout(() => { toast.style.opacity = '0'; }, 2800);
+        }
+
+        function playClickSound() {
+            if (!audioCtx) audioCtx = new AudioContext();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(1200, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(200, audioCtx.currentTime + 0.02);
+            gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.02);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.02);
+        }
+
+        function pressKey(action) {
+            playClickSound();
+            action();
+        }
+
+        function numberToEnglishWords(num) {
+            if (num === 'Error' || isNaN(parseFloat(num))) return "Zero";
+            let numStr = num.toString();
+            let isNegative = numStr.startsWith('-');
+            if (isNegative) numStr = numStr.slice(1);
+
+            const ones = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
+            const teens = ["Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
+            const tens = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+            const scales = ["", "Thousand", "Million", "Billion", "Trillion"];
+
+            function convertChunk(n) {
+                let str = "";
+                if (n >= 100) {
+                    str += ones[Math.floor(n / 100)] + " Hundred ";
+                    n %= 100;
+                }
+                if (n >= 10 && n <= 19) {
+                    str += teens[n - 10] + " ";
+                } else if (n >= 20) {
+                    str += tens[Math.floor(n / 10)] + " ";
+                    n %= 10;
+                }
+                if (n >= 1 && n <= 9) {
+                    str += ones[n] + " ";
+                }
+                return str.trim();
+            }
+
+            let parts = numStr.split(".");
+            let intPart = parseInt(parts[0], 10) || 0;
+            let decStr = parts[1] || "";
+
+            let wordStr = "";
+            if (intPart === 0) {
+                wordStr = "Zero";
+            } else {
+                let scaleIdx = 0;
+                let chunks = [];
+                while (intPart > 0) {
+                    let chunk = intPart % 1000;
+                    if (chunk > 0) {
+                        let chunkWords = convertChunk(chunk);
+                        if (scales[scaleIdx]) chunkWords += " " + scales[scaleIdx];
+                        chunks.unshift(chunkWords);
+                    }
+                    intPart = Math.floor(intPart / 1000);
+                    scaleIdx++;
+                }
+                wordStr = chunks.join(" ");
+            }
+
+            if (decStr.length > 0) {
+                const digitNames = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
+                let decWords = decStr.split("").map(d => digitNames[parseInt(d, 10)]).join(" ");
+                wordStr += " Point " + decWords;
+            }
+
+            return (isNegative ? "Minus " : "") + wordStr.trim();
+        }
+
+        function formatCleanNumber(val) {
+            if (val === 'Error' || isNaN(parseFloat(val))) return '0';
+            return Number(parseFloat(val).toFixed(6)).toString();
+        }
+
+        function getOpSymbol(op) {
+            if (op === '+') return '+';
+            if (op === '-') return '−';
+            if (op === '*') return '×';
+            if (op === '/') return '÷';
+            return '';
+        }
+
+        function getLivePreviewValue() {
+            const a = parseFloat(previous);
+            const b = parseFloat(current);
+            if (operator && !isNaN(a) && current !== '0' && !isNaN(b)) {
+                if (operator === '+') return Number((a + b).toFixed(6));
+                if (operator === '-') return Number((a - b).toFixed(6));
+                if (operator === '*') return Number((a * b).toFixed(6));
+                if (operator === '/') return b !== 0 ? Number((a / b).toFixed(6)) : 0;
+            }
+            if (operator && !isNaN(a)) {
+                return a;
+            }
+            return isNaN(b) ? 0 : b;
+        }
+
+        function escapeHtml(text) {
+            return (text || '').replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+
+        function handleRowTogglePress(rowIndex) {
+            playClickSound();
+            if (rowIndex === -1) {
+                if (activeToggleMode === 'voice') {
+                    speakForRow(-1);
+                    activeToggleMode = 'draw';
+                } else {
+                    openDrawModal(-1);
+                    activeToggleMode = 'voice';
+                }
+            } else if (tapeEntries[rowIndex]) {
+                const currentMode = tapeEntries[rowIndex].mode || 'voice';
+                if (currentMode === 'voice') {
+                    speakForRow(rowIndex);
+                    tapeEntries[rowIndex].mode = 'draw';
+                } else {
+                    openDrawModal(rowIndex);
+                    tapeEntries[rowIndex].mode = 'voice';
+                }
+            }
+            renderLedger();
+        }
+
+        function renderLedger() {
+            const container = document.getElementById('ledger-rows');
+            container.innerHTML = '';
+
+            tapeEntries.forEach((entry, idx) => {
+                const row = document.createElement('div');
+                row.className = 'ledger-row';
+                const sketchHtml = entry.sketch ? `<img src="${entry.sketch}" class="handwriting-thumb" alt="Handwritten note">` : '';
+                const mode = entry.mode || 'voice';
+                const btnClass = mode === 'draw' ? 'row-toggle-btn mode-draw' : 'row-toggle-btn';
+                const btnIcon = mode === 'draw' ? '✍️' : '🎤';
+                const btnLabel = mode === 'draw' ? 'WRITE' : 'SPEAK';
+                const isNeg = entry.op === '-' || parseFloat(entry.num) < 0;
+                const rightClass = isNeg ? 'ledger-right negative-amt' : 'ledger-right';
+
+                row.innerHTML = `
+                    <div class="ledger-left">
+                        <div class="desc-input-group">
+                            <input type="text" class="desc-input" lang="ml" placeholder="മലയാളത്തിൽ ടൈപ്പ് ചെയ്യുക..." value="${escapeHtml(entry.desc)}" oninput="updateTapeDesc(${idx}, this.value)">
+                            <button class="${btnClass}" id="toggle-row-${idx}" onclick="handleRowTogglePress(${idx})" title="Tap to Speak / Tap again to Write">
+                                <span>${btnIcon}</span>
+                                <span class="toggle-sub-tag">${btnLabel}</span>
+                            </button>
+                        </div>
+                        ${sketchHtml}
+                    </div>
+                    <div class="${rightClass}">
+                        <span><span class="ledger-op-tag">${getOpSymbol(entry.op)}</span>${entry.num}</span>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+
+            const showActiveRow = !(tapeEntries.length > 0 && operator === null && current === '0' && !activeDesc && !activeSketch);
+            if (showActiveRow) {
+                const activeRow = document.createElement('div');
+                activeRow.className = 'ledger-row active-row';
+                const activeSketchHtml = activeSketch ? `<img src="${activeSketch}" class="handwriting-thumb" alt="Handwritten note">` : '';
+                const activeOpTag = operator ? `<span class="ledger-op-tag">${getOpSymbol(operator)}</span>` : '';
+                const activeBtnClass = activeToggleMode === 'draw' ? 'row-toggle-btn mode-draw' : 'row-toggle-btn';
+                const activeBtnIcon = activeToggleMode === 'draw' ? '✍️' : '🎤';
+                const activeBtnLabel = activeToggleMode === 'draw' ? 'WRITE' : 'SPEAK';
+                const isActiveNeg = operator === '-' || parseFloat(current) < 0;
+                const activeRightClass = isActiveNeg ? 'ledger-right negative-amt' : 'ledger-right';
+
+                activeRow.innerHTML = `
+                    <div class="ledger-left">
+                        <div class="desc-input-group">
+                            <input type="text" class="desc-input" lang="ml" placeholder="ഉദാ: ചായ, പലചരക്ക്..." value="${escapeHtml(activeDesc)}" oninput="activeDesc = this.value">
+                            <button class="${activeBtnClass}" id="toggle-row-active" onclick="handleRowTogglePress(-1)" title="Tap to Speak / Tap again to Write">
+                                <span>${activeBtnIcon}</span>
+                                <span class="toggle-sub-tag">${activeBtnLabel}</span>
+                            </button>
+                        </div>
+                        ${activeSketchHtml}
+                    </div>
+                    <div class="${activeRightClass}">
+                        <span>${activeOpTag}${current}</span>
+                    </div>
+                `;
+                container.appendChild(activeRow);
+            }
+        }
+
+        function updateTapeDesc(idx, val) {
+            if (tapeEntries[idx]) {
+                tapeEntries[idx].desc = val;
+            }
+        }
+
+        function updateLiveDisplays() {
+            const activeVal = getLivePreviewValue();
+            const engText = numberToEnglishWords(activeVal);
+            const cleanNum = formatCleanNumber(activeVal);
+            const isNegativeTotal = parseFloat(cleanNum) < 0;
+
+            liveEnglishWords.innerText = engText;
+            liveNumPill.innerText = cleanNum;
+
+            document.getElementById('grand-total').innerText = cleanNum;
+            document.getElementById('bill-total-words').innerText = engText;
+
+            const totalBox = document.getElementById('total-summary-box');
+            if (isNegativeTotal) {
+                totalBox.classList.add('negative-total');
+            } else {
+                totalBox.classList.remove('negative-total');
+            }
+
+            renderLedger();
+        }
+
+        function updateScreen() {
+            mainDisp.innerText = current;
+            prevDisp.innerText = operator ? `${previous} ${getOpSymbol(operator)}` : '';
+            updateLiveDisplays();
+        }
+
+        function addNum(num) {
+            if (num === '.' && current.includes('.')) return;
+            if (current === '0' && num !== '.') {
+                current = (num === '00') ? '0' : num;
+            } else {
+                current += num;
+            }
+            updateScreen();
+        }
+
+        function setOp(op) {
+            if (operator !== null) {
+                if (current !== '0' || activeDesc || activeSketch) {
+                    tapeEntries.push({
+                        op: operator,
+                        num: current,
+                        desc: activeDesc,
+                        sketch: activeSketch,
+                        mode: 'voice'
+                    });
+                    const a = parseFloat(previous);
+                    const b = parseFloat(current);
+                    let res = a;
+                    if (!isNaN(a) && !isNaN(b)) {
+                        if (operator === '+') res = a + b;
+                        if (operator === '-') res = a - b;
+                        if (operator === '*') res = a * b;
+                        if (operator === '/') res = b !== 0 ? a / b : 'Error';
+                    }
+                    previous = typeof res === 'number' ? Number(res.toFixed(6)).toString() : res;
+                }
+                activeDesc = '';
+                activeSketch = '';
+                activeToggleMode = 'voice';
+                operator = op;
+                current = '0';
+            } else {
+                tapeEntries.push({
+                    op: '',
+                    num: current,
+                    desc: activeDesc,
+                    sketch: activeSketch,
+                    mode: 'voice'
+                });
+                activeDesc = '';
+                activeSketch = '';
+                activeToggleMode = 'voice';
+                previous = current;
+                operator = op;
+                current = '0';
+            }
+            updateScreen();
+        }
+
+        function clearAll() {
+            current = '0';
+            previous = '';
+            operator = null;
+            tapeEntries = [];
+            activeDesc = '';
+            activeSketch = '';
+            activeToggleMode = 'voice';
+            updateScreen();
+        }
+
+        function deleteLast() {
+            current = current.length > 1 ? current.slice(0, -1) : '0';
+            updateScreen();
+        }
+
+        function compute() {
+            const a = parseFloat(previous);
+            const b = parseFloat(current);
+            if (operator === null || isNaN(a)) return;
+
+            if (current === '0' && !activeDesc && !activeSketch) {
+                current = formatCleanNumber(a);
+                operator = null;
+                previous = '';
+                updateScreen();
+                return;
+            }
+
+            tapeEntries.push({
+                op: operator,
+                num: current,
+                desc: activeDesc,
+                sketch: activeSketch,
+                mode: 'voice'
+            });
+            activeDesc = '';
+            activeSketch = '';
+            activeToggleMode = 'voice';
+
+            let res;
+            if (operator === '+') res = a + b;
+            if (operator === '-') res = a - b;
+            if (operator === '*') res = a * b;
+            if (operator === '/') res = b !== 0 ? a / b : 'Error';
+
+            current = typeof res === 'number' ? Number(res.toFixed(6)).toString() : res;
+            operator = null;
+            previous = '';
+            updateScreen();
+        }
+
+        function speakForRow(rowIndex) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                const manualText = prompt("വിവരങ്ങൾ ടൈപ്പ് ചെയ്യുക (Type item description):");
+                if (manualText !== null) {
+                    if (rowIndex === -1) activeDesc = manualText;
+                    else if (tapeEntries[rowIndex]) tapeEntries[rowIndex].desc = manualText;
+                    renderLedger();
+                }
+                return;
+            }
+
+            const btnId = rowIndex === -1 ? 'toggle-row-active' : `toggle-row-${rowIndex}`;
+            const btn = document.getElementById(btnId);
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'ml-IN';
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            if (btn) btn.classList.add('listening');
+            showToast('🎤 സംസാരിക്കുക... (മലയാളം / English)');
+
+            recognition.onresult = function(event) {
+                const spokenText = event.results[0][0].transcript;
+                if (rowIndex === -1) {
+                    activeDesc = spokenText;
+                } else if (tapeEntries[rowIndex]) {
+                    tapeEntries[rowIndex].desc = spokenText;
+                }
+                renderLedger();
+                showToast(`✅ ${spokenText}`);
+            };
+
+            recognition.onerror = function() {
+                showToast('ശബ്ദം വ്യക്തമായില്ല. വീണ്ടും അമർത്തുക (അടുത്ത പ്രാവശ്യം കൈകൊണ്ട് എഴുതാം).');
+            };
+
+            recognition.onend = function() {
+                const currentBtn = document.getElementById(btnId);
+                if (currentBtn) currentBtn.classList.remove('listening');
+            };
+
+            recognition.start();
+        }
+
+        /* Finger Handwriting Canvas Logic */
+        const canvas = document.getElementById('handwriting-canvas');
+        const ctx = canvas.getContext('2d');
+        let isDrawing = false;
+
+        ctx.strokeStyle = '#111827';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        function getCanvasPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: (clientX - rect.left) * (canvas.width / rect.width),
+                y: (clientY - rect.top) * (canvas.height / rect.height)
+            };
+        }
+
+        canvas.addEventListener('mousedown', (e) => {
+            isDrawing = true;
+            const pos = getCanvasPos(e);
+            ctx.beginPath();
+            ctx.moveTo(pos.x, pos.y);
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            if (!isDrawing) return;
+            const pos = getCanvasPos(e);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+        });
+
+        window.addEventListener('mouseup', () => { isDrawing = false; });
+
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            isDrawing = true;
+            const pos = getCanvasPos(e);
+            ctx.beginPath();
+            ctx.moveTo(pos.x, pos.y);
+        }, { passive: false });
+
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            if (!isDrawing) return;
+            const pos = getCanvasPos(e);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+        }, { passive: false });
+
+        canvas.addEventListener('touchend', () => { isDrawing = false; });
+
+        function openDrawModal(rowIndex) {
+            activeDrawRowIndex = rowIndex;
+            clearCanvas();
+            document.getElementById('draw-modal').style.display = 'flex';
+        }
+
+        function closeDrawModal() {
+            playClickSound();
+            document.getElementById('draw-modal').style.display = 'none';
+        }
+
+        function clearCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function saveHandwritingToRow() {
+            playClickSound();
+            const dataUrl = canvas.toDataURL('image/png');
+            if (activeDrawRowIndex === -1) {
+                activeSketch = dataUrl;
+            } else if (tapeEntries[activeDrawRowIndex]) {
+                tapeEntries[activeDrawRowIndex].sketch = dataUrl;
+            }
+            renderLedger();
+            closeDrawModal();
+            showToast('✍️ കൈയ്യെഴുത്ത് ചേർത്തു!');
+        }
+
+        /* Ask Gemini Assistant Modal */
+        function openGeminiModal() {
+            document.getElementById('gemini-command-input').value = '';
+            document.getElementById('gemini-modal').style.display = 'flex';
+        }
+
+        function closeGeminiModal() {
+            playClickSound();
+            document.getElementById('gemini-modal').style.display = 'none';
+        }
+
+        function startGeminiVoice() {
+            playClickSound();
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                showToast('Voice not supported in this browser; please type.');
+                return;
+            }
+            const desc = document.getElementById('gemini-modal-desc');
+            const selectedLang = document.getElementById('voice-lang-select').value;
+            const recognition = new SpeechRecognition();
+            recognition.lang = selectedLang;
+            desc.innerText = '🔴 കേൾക്കുന്നു... സംസാരിക്കുക (Listening...)';
+
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript;
+                document.getElementById('gemini-command-input').value = transcript;
+                desc.innerText = 'Select language & speak or type a calculation or item note:';
+                runGeminiCommand();
+            };
+
+            recognition.onerror = function() {
+                desc.innerText = 'വ്യക്തമായില്ല. വീണ്ടും ശ്രമിക്കുക അല്ലെങ്കിൽ താഴെ ടൈപ്പ് ചെയ്യുക.';
+            };
+
+            recognition.start();
+        }
+
+        function runGeminiCommand() {
+            playClickSound();
+            const raw = document.getElementById('gemini-command-input').value.trim();
+            if (!raw) return;
+
+            let normalized = raw.toLowerCase()
+                .replace(/plus|add|കൂട്ടണം|കൂട്ടുക/g, '+')
+                .replace(/minus|subtract|കുറയ്ക്കണം|കുറയ്ക്കുക/g, '-')
+                .replace(/times|multiplied by|into|x|ഗുണിക്കണം/g, '*')
+                .replace(/divided by|divide|ഹരിക്കണം/g, '/');
+
+            const percentMatch = normalized.match(/(\d+(?:\.\d+)?)\s*%\s*(?:of)?\s*(\d+(?:\.\d+)?)/);
+            if (percentMatch) {
+                const res = (parseFloat(percentMatch[1]) / 100) * parseFloat(percentMatch[2]);
+                current = formatCleanNumber(res);
+                operator = null;
+                previous = '';
+                updateScreen();
+                closeGeminiModal();
+                showToast(`✨ Gemini calculated: ${current}`);
+                return;
+            }
+
+            const mathOnly = normalized.replace(/[^0-9+\-*/().]/g, '');
+            if (mathOnly && /[0-9]/.test(mathOnly) && /[+\-*/]/.test(mathOnly)) {
+                try {
+                    const result = Function('"use strict";return (' + mathOnly + ')')();
+                    if (!isNaN(result) && isFinite(result)) {
+                        current = formatCleanNumber(result);
+                        operator = null;
+                        previous = '';
+                        updateScreen();
+                        closeGeminiModal();
+                        showToast(`✨ Gemini calculated: ${current}`);
+                        return;
+                    }
+                } catch (e) {}
+            }
+
+            activeDesc = raw;
+            renderLedger();
+            closeGeminiModal();
+            showToast(`✨ വിവരങ്ങൾ ചേർത്തു: ${raw}`);
+        }
+
+        function uploadLogo(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                const img = document.getElementById('logo-preview');
+                img.src = ev.target.result;
+                img.style.display = 'block';
+                document.getElementById('logo-hint').style.display = 'none';
+                document.getElementById('logo-box').classList.add('has-logo');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function getFormattedPhoneNumber() {
+            const code = (document.getElementById('country-code').value || '91').replace(/[^0-9]/g, '');
+            let num = (document.getElementById('cust-mobile').value || '').replace(/[^0-9]/g, '');
+            if (!num) return '';
+            if (num.startsWith('0')) num = num.slice(1);
+            return `${code}${num}`;
+        }
+
+        function saveToBill() {
+            if (operator !== null) compute();
+            const val = parseFloat(mainDisp.innerText);
+            if (isNaN(val) || val === 0) {
+                showToast('Enter a valid amount first');
+                return;
+            }
+
+            let savedItems = [];
+            if (tapeEntries.length > 0) {
+                savedItems = tapeEntries.map(t => ({
+                    op: t.op,
+                    num: t.num,
+                    desc: t.desc,
+                    sketch: t.sketch
+                }));
+            } else if (activeDesc || activeSketch) {
+                savedItems = [{
+                    op: '',
+                    num: formatCleanNumber(val),
+                    desc: activeDesc,
+                    sketch: activeSketch
+                }];
+            }
+
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+            const timeStr = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+            const nameInput = document.getElementById('cust-name').value.trim().toUpperCase();
+            const fullPhone = getFormattedPhoneNumber();
+            const noteNumber = billRecords.length + 1;
+            const customerName = nameInput ? nameInput : `NOTE #${noteNumber}`;
+            const assignedColor = noteColors[(noteNumber - 1) % noteColors.length];
+
+            billRecords.unshift({
+                name: customerName,
+                phone: fullPhone ? `+${fullPhone}` : '',
+                items: savedItems,
+                amount: val,
+                date: dateStr,
+                time: timeStr,
+                color: assignedColor
+            });
+
+            localStorage.setItem('digiCalcNotesV5', JSON.stringify(billRecords));
+            document.getElementById('cust-name').value = '';
+            document.getElementById('cust-mobile').value = '';
+            renderNotes();
+            clearAll();
+            showToast('Pinned to Sticky Notepad!');
+        }
+
+        function loadBackToCalc(index) {
+            const item = billRecords[index];
+            if (!item) return;
+            current = item.amount.toString();
+            operator = null;
+            previous = '';
+            tapeEntries = item.items ? JSON.parse(JSON.stringify(item.items)) : [];
+            activeDesc = '';
+            activeSketch = '';
+            activeToggleMode = 'voice';
+            if (item.name && !item.name.startsWith('NOTE #')) {
+                document.getElementById('cust-name').value = item.name;
+            }
+            if (item.phone) {
+                const digits = item.phone.replace(/[^0-9]/g, '');
+                if (digits.length > 10) {
+                    document.getElementById('country-code').value = digits.slice(0, digits.length - 10);
+                    document.getElementById('cust-mobile').value = digits.slice(-10);
+                } else {
+                    document.getElementById('cust-mobile').value = digits;
+                }
+            }
+            updateScreen();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast(`Loaded ${formatCleanNumber(item.amount)} to recalculate`);
+        }
+
+        function askDeleteNote(event, index) {
+            event.stopPropagation();
+            playClickSound();
+            isClearingAll = false;
+            pendingDeleteIndex = index;
+            const item = billRecords[index];
+            document.getElementById('delete-modal-text').innerText =
+                `Do you want to delete "${item.name}" (${formatCleanNumber(item.amount)})?`;
+            document.getElementById('delete-modal').style.display = 'flex';
+        }
+
+        function askClearAll() {
+            if (billRecords.length === 0) {
+                clearAll();
+                showToast('Cleared');
+                return;
+            }
+            isClearingAll = true;
+            pendingDeleteIndex = null;
+            document.getElementById('delete-modal-text').innerText =
+                `Do you want to delete all ${billRecords.length} saved sticky notes?`;
+            document.getElementById('delete-modal').style.display = 'flex';
+        }
+
+        function closeDeleteModal() {
+            playClickSound();
+            document.getElementById('delete-modal').style.display = 'none';
+            pendingDeleteIndex = null;
+            isClearingAll = false;
+        }
+
+        function confirmDeleteNote() {
+            playClickSound();
+            if (isClearingAll) {
+                billRecords = [];
+                localStorage.removeItem('digiCalcNotesV5');
+                renderNotes();
+                clearAll();
+                showToast('All sticky notes deleted');
+            } else if (pendingDeleteIndex !== null) {
+                billRecords.splice(pendingDeleteIndex, 1);
+                localStorage.setItem('digiCalcNotesV5', JSON.stringify(billRecords));
+                renderNotes();
+                showToast('Note deleted');
+            }
+            document.getElementById('delete-modal').style.display = 'none';
+            pendingDeleteIndex = null;
+            isClearingAll = false;
+        }
+
+        function renderNotes() {
+            const list = document.getElementById('bill-items');
+            const countBadge = document.getElementById('notes-count');
+            list.innerHTML = '';
+
+            countBadge.innerText = `${billRecords.length} ${billRecords.length === 1 ? 'Note' : 'Notes'}`;
+
+            if (billRecords.length === 0) {
+                list.innerHTML = `<div class="empty-notes-msg">No saved notes yet. Press M or PIN to save here!</div>`;
+                return;
+            }
+
+            billRecords.forEach((item, index) => {
+                const noteCard = document.createElement('div');
+                const colorClass = item.color || noteColors[index % noteColors.length];
+                noteCard.className = `sticky-note ${colorClass}`;
+
+                const cleanAmt = formatCleanNumber(item.amount);
+                const amtWords = numberToEnglishWords(item.amount);
+                const phoneHtml = item.phone ? `<div class="note-cust-phone">📱 ${escapeHtml(item.phone)}</div>` : '';
+
+                let breakdownHtml = '';
+                if (item.items && item.items.length > 0) {
+                    const rowsHtml = item.items.map(sub => {
+                        const label = sub.desc ? escapeHtml(sub.desc) : 'Item';
+                        const imgHtml = sub.sketch ? `<img src="${sub.sketch}" style="max-height:28px; display:block; margin-top:2px;">` : '';
+                        return `
+                            <div class="note-breakdown-row">
+                                <div><span>${label}</span>${imgHtml}</div>
+                                <span>${getOpSymbol(sub.op)} ${sub.num}</span>
+                            </div>
+                        `;
+                    }).join('');
+                    breakdownHtml = `<div class="note-breakdown">${rowsHtml}</div>`;
+                }
+
+                noteCard.innerHTML = `
+                    <div class="red-pin"></div>
+                    <div class="note-top-row">
+                        <div class="note-cust-name">${escapeHtml(item.name.toUpperCase())}</div>
+                        <button class="note-delete-btn" onclick="askDeleteNote(event, ${index})">DELETE</button>
+                    </div>
+                    ${phoneHtml}
+                    <div class="note-datetime">
+                        <span>📅 ${item.date || ''}</span>
+                        <span>🕒 ${item.time || ''}</span>
+                    </div>
+                    ${breakdownHtml}
+                    <div class="note-amount-box" onclick="pressKey(() => loadBackToCalc(${index}))">
+                        <div>
+                            <div class="note-amount-num">${cleanAmt}</div>
+                            <div class="note-amount-words">${amtWords}</div>
+                        </div>
+                        <span class="note-recalc-tag">Tap to Recalc</span>
+                    </div>
+                `;
+                list.appendChild(noteCard);
+            });
+        }
+
+        function copyLiveEnglish() {
+            const englishText = liveEnglishWords.innerText;
+            navigator.clipboard.writeText(englishText).then(() => {
+                showToast('Copied: ' + englishText);
+            });
+        }
+
+        function copyGrandTotalEnglish() {
+            const englishText = document.getElementById('bill-total-words').innerText;
+            navigator.clipboard.writeText(englishText).then(() => {
+                showToast('Copied Total: ' + englishText);
+            });
+        }
+
+        /* Full-Width Margin-Aligned Receipt Copy for WhatsApp & Print */
+        function copyBill() {
+            if (operator !== null) compute();
+
+            const dateStr = document.getElementById('bill-date').innerText.replace('📅 ', '').trim();
+            const timeStr = document.getElementById('bill-time').innerText.replace('🕒 ', '').trim();
+            const customer = document.getElementById('cust-name').value.trim().toUpperCase();
+            const phone = getFormattedPhoneNumber();
+            const totalNum = document.getElementById('grand-total').innerText.trim();
+            const totalWords = document.getElementById('bill-total-words').innerText.trim();
+
+            const WIDTH = 36;
+            const hr = '─'.repeat(WIDTH);
+
+            function padBetween(leftText, rightText) {
+                const maxLeft = WIDTH - rightText.length - 1;
+                let left = (leftText || '').trim();
+                if (left.length > maxLeft && maxLeft > 3) {
+                    left = left.slice(0, maxLeft - 1) + '…';
+                }
+                const spaces = Math.max(1, WIDTH - left.length - rightText.length);
+                return left + ' '.repeat(spaces) + rightText;
+            }
+
+            function centerText(text) {
+                const clean = (text || '').trim();
+                if (clean.length >= WIDTH) return clean;
+                const leftPad = Math.floor((WIDTH - clean.length) / 2);
+                const rightPad = WIDTH - clean.length - leftPad;
+                return ' '.repeat(leftPad) + clean + ' '.repeat(rightPad);
+            }
+
+            let lines = [];
+            lines.push(centerText('𝐃𝐈𝐆𝐈 𝐂𝐀𝐋𝐂𝐔𝐋𝐀𝐓𝐎𝐑 𝐏𝐑𝐎'));
+            lines.push(hr);
+            lines.push(padBetween(`Date: ${dateStr}`, `Time: ${timeStr}`));
+            if (customer) lines.push(padBetween('Customer:', customer));
+            if (phone) lines.push(padBetween('Mobile:', `+${phone}`));
+            lines.push(hr);
+
+            if (tapeEntries.length > 0) {
+                tapeEntries.forEach(entry => {
+                    const opStr = entry.op ? `${getOpSymbol(entry.op)} ` : '';
+                    const rightNum = `${opStr}${entry.num}`;
+                    const leftDesc = entry.desc ? entry.desc : 'Item';
+                    lines.push(padBetween(leftDesc, rightNum));
+                });
+            } else {
+                const leftDesc = activeDesc ? activeDesc : 'Amount';
+                lines.push(padBetween(leftDesc, totalNum));
+            }
+
+            lines.push(hr);
+            lines.push(padBetween('GRAND TOTAL', totalNum));
+            lines.push(hr);
+            lines.push(totalWords);
+            lines.push(hr);
+            lines.push(padBetween('UPI ID:', '8289828115@federal'));
+            lines.push(padBetween('Contact:', '+91 82898 28115'));
+
+            const cleanText = '```
+' + lines.join('
+') + '
+```';
+
+            navigator.clipboard.writeText(cleanText).then(() => {
+                showToast('📋 Margin-aligned receipt copied for WhatsApp!');
+            });
+        }
+
+        /* High-Resolution PNG Receipt Generation & Direct WhatsApp Share */
+        async function shareReceiptPNGToWhatsApp() {
+            if (operator !== null) compute();
+
+            const receiptEl = document.getElementById('receipt-area');
+            const customer = document.getElementById('cust-name').value.trim().toUpperCase() || 'DIGI_RECEIPT';
+            const fullPhone = getFormattedPhoneNumber();
+            const totalNum = document.getElementById('grand-total').innerText;
+            const totalWords = document.getElementById('bill-total-words').innerText;
+
+            showToast('⏳ Generating High-Res PNG Receipt...');
+            receiptEl.classList.add('export-clean');
+
+            try {
+                const canvasImg = await html2canvas(receiptEl, {
+                    scale: 3,
+                    useCORS: true,
+                    backgroundColor: '#ffffff',
+                    logging: false
+                });
+
+                receiptEl.classList.remove('export-clean');
+
+                const blob = await new Promise(resolve => canvasImg.toBlob(resolve, 'image/png', 1.0));
+                const fileName = `${customer.replace(/[^A-Z0-9]/g, '_')}_${Date.now()}.png`;
+                const file = new File([blob], fileName, { type: 'image/png' });
+
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({
+                        files: [file],
+                        title: `${customer} - Digi Calculator Pro`,
+                        text: `Payment Receipt: ${totalNum} (${totalWords})`
+                    });
+                    showToast('✅ Receipt PNG shared!');
+                    return;
+                }
+
+                try {
+                    await navigator.clipboard.write([
+                        new ClipboardItem({ 'image/png': blob })
+                    ]);
+                    showToast('📋 PNG copied! Opening WhatsApp...');
+                } catch (clipErr) {
+                    const link = document.createElement('a');
+                    link.download = fileName;
+                    link.href = canvasImg.toDataURL('image/png');
+                    link.click();
+                    showToast('📥 PNG downloaded! Opening WhatsApp...');
+                }
+
+                const waText = encodeURIComponent(`*DIGI CALCULATOR PRO*
+*${customer}*
+Total: *${totalNum}* (${totalWords})`);
+                const waUrl = fullPhone
+                    ? `https://wa.me/${fullPhone}?text=${waText}`
+                    : `https://wa.me/?text=${waText}`;
+                window.open(waUrl, '_blank');
+
+            } catch (err) {
+                receiptEl.classList.remove('export-clean');
+                showToast('Unable to generate PNG. Opening WhatsApp text...');
+                const waText = encodeURIComponent(`*DIGI CALCULATOR PRO*
+*${customer}*
+Total: *${totalNum}* (${totalWords})`);
+                const waUrl = fullPhone ? `https://wa.me/${fullPhone}?text=${waText}` : `https://wa.me/?text=${waText}`;
+                window.open(waUrl, '_blank');
+            }
+        }
+
+        function printReceipt() {
+            if (operator !== null) compute();
+            showToast('🖨️ Opening Print / Save PDF...');
+            setTimeout(() => {
+                window.print();
+            }, 200);
+        }
+
+        function updateReceiptClock() {
+            const now = new Date();
+            document.getElementById('bill-date').innerText = `📅 ${now.toLocaleDateString('en-GB')}`;
+            document.getElementById('bill-time').innerText = `🕒 ${now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true })}`;
+        }
+
+        updateReceiptClock();
+        setInterval(updateReceiptClock, 1000);
+        renderNotes();
+        updateScreen();
+    </script>
+</body>
+</html>
