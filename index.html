@@ -2414,10 +2414,7 @@
             lines.push(padBetween('UPI ID:', '8289828115@federal'));
             lines.push(padBetween('Contact:', '+91 82898 28115'));
 
-            const cleanText = '```
-' + lines.join('
-') + '
-```';
+            const cleanText = '```\n' + lines.join('\n') + '\n```';
 
             navigator.clipboard.writeText(cleanText).then(() => {
                 showToast('📋 Margin-aligned receipt copied for WhatsApp!');
@@ -2474,9 +2471,7 @@
                     showToast('📥 PNG downloaded! Opening WhatsApp...');
                 }
 
-                const waText = encodeURIComponent(`*DIGI CALCULATOR PRO*
-*${customer}*
-Total: *${totalNum}* (${totalWords})`);
+                const waText = encodeURIComponent(`*DIGI CALCULATOR PRO*\n*${customer}*\nTotal: *${totalNum}* (${totalWords})`);
                 const waUrl = fullPhone
                     ? `https://wa.me/${fullPhone}?text=${waText}`
                     : `https://wa.me/?text=${waText}`;
@@ -2485,9 +2480,7 @@ Total: *${totalNum}* (${totalWords})`);
             } catch (err) {
                 receiptEl.classList.remove('export-clean');
                 showToast('Unable to generate PNG. Opening WhatsApp text...');
-                const waText = encodeURIComponent(`*DIGI CALCULATOR PRO*
-*${customer}*
-Total: *${totalNum}* (${totalWords})`);
+                const waText = encodeURIComponent(`*DIGI CALCULATOR PRO*\n*${customer}*\nTotal: *${totalNum}* (${totalWords})`);
                 const waUrl = fullPhone ? `https://wa.me/${fullPhone}?text=${waText}` : `https://wa.me/?text=${waText}`;
                 window.open(waUrl, '_blank');
             }
