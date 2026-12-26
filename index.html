@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.webmanifest">
 <title>Digi Calculator Pro</title>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
 :root{
   --gold:#d6b56e;
@@ -78,10 +79,10 @@ html,body{margin:0;padding:0;min-height:100vh;font-family:Inter,system-ui,Arial,
 .brand-text{
   display:block;width:100%;margin:0;padding:1px 0;
   font-family:Arial,Helvetica,sans-serif;
-  font-size:13.2px;
+  font-size:15.5px;
   font-weight:900;
-  line-height:1.1;
-  letter-spacing:0px;
+  line-height:1.12;
+  letter-spacing:0.2px;
   text-align:left;
   white-space:nowrap;
   overflow:visible;
@@ -94,8 +95,8 @@ html,body{margin:0;padding:0;min-height:100vh;font-family:Inter,system-ui,Arial,
 .top.brand-light-off .brand-text{color:#15263b;text-shadow:none;filter:none}
 .brand-subtext{
   display:block;
-  font:900 8px/1.1 Arial,system-ui,sans-serif;
-  letter-spacing:.8px;
+  font:900 9.5px/1.1 Arial,system-ui,sans-serif;
+  letter-spacing:1px;
   color:#000000;
   text-shadow:none;
   filter:none;
@@ -185,10 +186,55 @@ html,body{margin:0;padding:0;min-height:100vh;font-family:Inter,system-ui,Arial,
 .printer-icon{width:25px;height:25px;vertical-align:-5px;margin-left:7px;filter:drop-shadow(0 2px 1px #0009) drop-shadow(0 0 3px #7bcaff88)}
 
 /* Footer */
-.footer{display:flex;justify-content:space-between;align-items:center;margin-top:13px;color:#24384e;font-size:11px;font-weight:800}
-.footer-brand{font-family:Georgia,serif;letter-spacing:1px;color:#24384e}
-.footer-brand b{display:inline-grid;place-items:center;width:17px;height:17px;border:1px solid #25384e;border-radius:4px;color:#167fda;font-size:14px;font-style:italic}
-.footer-brand i{font:700 8px Inter,Arial,sans-serif;letter-spacing:.8px;color:#3d5268}
+.footer{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:13px;color:#24384e;font-size:11px;font-weight:800}
+.footer-brand{
+  flex:1 1 auto;
+  min-width:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  background:linear-gradient(180deg,#23262b 0%,#0b0d10 55%,#14171c 100%);
+  border:2px solid #d6b56e;
+  border-radius:10px;
+  padding:7px 10px;
+  box-shadow:
+    inset 0 2px 3px rgba(255,235,175,0.28),
+    inset 0 -3px 5px rgba(0,0,0,0.85),
+    0 3px 0 #7a581d,
+    0 5px 10px rgba(0,0,0,0.55);
+  overflow:hidden;
+}
+.footer-brand b{
+  display:inline-grid;place-items:center;width:22px;height:22px;flex-shrink:0;
+  border:1.5px solid #ffe49c;border-radius:5px;
+  background:linear-gradient(145deg,#ffe49c 0%,#d6b56e 45%,#8e6c2d 100%);
+  color:#111317;
+  font:900 13px Georgia,serif;font-style:italic;
+  box-shadow:inset 0 1px 2px rgba(255,255,255,0.75),0 2px 3px rgba(0,0,0,0.65);
+}
+.footer-brand-stack{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  min-width:0;
+  white-space:nowrap;
+}
+.footer-brand-title,
+.footer-brand-stack i{
+  font-family:Georgia,'Times New Roman',serif;
+  font-size:clamp(10.5px,3vw,12.5px);
+  font-weight:900;
+  font-style:normal;
+  letter-spacing:.7px;
+  line-height:1;
+  background:linear-gradient(180deg,#fff9dc 0%,#f0ca72 35%,#b5842a 72%,#ffe49c 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  filter:drop-shadow(0 1px 0 #5c3f0c) drop-shadow(0 2px 2px rgba(0,0,0,0.95));
+}
 .footer button{background:linear-gradient(180deg,#40536a,#1d3047);border:1px solid #8fa2b5;color:#f2f7fb;border-radius:7px;padding:7px 10px;font-weight:800;cursor:pointer;box-shadow:0 2px 5px #0004}
 
 /* Side Panels (Bill, History, Settings) */
@@ -216,12 +262,63 @@ input:focus,textarea:focus{outline:2px solid #c6a15b}
 .sound-switch input{width:20px;height:20px;accent-color:#2b9be8}
 .sound-note{display:block;color:#aaa;font-size:11px;margin-top:5px}
 
-.tablewrap{overflow:auto;border:1px solid #394658;border-radius:9px;margin-top:12px}
-table{border-collapse:collapse;width:100%;min-width:420px;background:#fff;color:#152033}
-th,td{padding:8px;border-bottom:1px solid #e2e8f0;text-align:left;font-size:13px}
-th{background:#edf2f7;font-size:11px;text-transform:uppercase}
-td input{background:#fff;color:#142033;border:1px solid #cbd5e1;padding:7px}
+.tablewrap{
+  overflow:auto;
+  border:2px solid #8e6c2d;
+  border-radius:12px;
+  margin-top:12px;
+  background:linear-gradient(180deg,#162436 0%,#0d1724 100%);
+  box-shadow:inset 0 2px 10px #000a,0 4px 14px #0008;
+}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:0;background:transparent;color:#f4f7fb}
+th{
+  padding:10px 9px;
+  background:linear-gradient(180deg,#2c435e 0%,#1a2c42 100%);
+  color:#f3d38b;
+  font-size:11px;
+  font-weight:900;
+  text-transform:uppercase;
+  letter-spacing:.9px;
+  border-bottom:2px solid #b58d3d;
+  text-align:left;
+}
+td{
+  padding:7px 8px;
+  border-bottom:1px solid #2b3f57;
+  font-size:13px;
+  background:linear-gradient(180deg,rgba(255,255,255,0.03),rgba(0,0,0,0.08));
+}
+tr:nth-child(even) td{background:rgba(255,255,255,0.05)}
+td:first-child{color:#d6b56e;font-weight:900;text-align:center}
+td input{
+  background:rgba(9,16,26,0.75);
+  color:#f8fbff;
+  border:1px solid #3f5875;
+  border-radius:7px;
+  padding:8px 9px;
+  font-weight:600;
+  transition:border-color .15s,box-shadow .15s;
+}
+td input:focus{
+  outline:none;
+  border-color:#d6b56e;
+  box-shadow:0 0 0 2px rgba(214,181,110,0.3);
+}
+td input[inputmode="decimal"]{
+  text-align:right;
+  font-family:ui-monospace,Consolas,monospace;
+  font-weight:800;
+  color:#9ae8c9;
+  font-size:14px;
+}
 .amount{text-align:right;font-weight:800;white-space:nowrap}
+.row-del-x{
+  background:transparent;border:none;padding:2px 4px;cursor:pointer;
+  color:#ff3b47;font-size:21px;font-weight:900;line-height:1;
+  text-shadow:0 1px 0 #7f1d1d,0 2px 3px rgba(0,0,0,0.65),0 0 6px rgba(255,59,71,0.45);
+  transition:transform .12s ease;
+}
+.row-del-x:active{transform:scale(0.85)}
 
 .total{margin-top:12px;padding:13px;background:linear-gradient(135deg,#f8f0dc,#e8dfc8);color:#102b1c;border:1px solid #c8a45f;border-radius:10px;box-shadow:inset 0 1px #fff}
 .total strong{font-size:24px;float:right;color:#76531e}
@@ -256,16 +353,49 @@ td input{background:#fff;color:#142033;border:1px solid #cbd5e1;padding:7px}
 .logo-frame.rounded{border-radius:22px}.logo-frame.square{border-radius:5px}.logo-frame.diamond{border-radius:12px;transform:rotate(45deg) scale(.78)}.logo-frame.diamond img{transform:rotate(-45deg) scale(1.25)}
 .logo-shape{width:82px;max-width:82px;padding:4px;font-size:10px;text-align:center;background:#17130d;color:#e8ca86;border-color:#a98749}
 
-/* Sticky Notes */
-.note-card{position:relative;padding:14px 12px 12px 16px;border-radius:4px 4px 12px 4px;color:#202020;box-shadow:0 7px 16px #0008,0 1px 0 #fff8 inset;border-left:6px solid #d5a900;background-color:#fff09a;background-image:repeating-linear-gradient(transparent,transparent 23px,#00000010 24px);display:flex;align-items:center;justify-content:space-between;gap:10px}
+/* 3D Sticky Notes / Notepad */
+.note-card{
+  position:relative;
+  padding:16px 14px 14px 20px;
+  border-radius:5px 14px 18px 5px;
+  color:#1e293b;
+  background-color:#fff3a1;
+  background-image:
+    linear-gradient(135deg,rgba(255,255,255,0.55) 0%,rgba(255,255,255,0) 45%,rgba(0,0,0,0.06) 100%),
+    repeating-linear-gradient(transparent,transparent 23px,rgba(30,41,59,0.09) 24px);
+  border:1px solid rgba(0,0,0,0.12);
+  border-left:7px solid #ca8a04;
+  box-shadow:
+    0 10px 20px rgba(0,0,0,0.45),
+    0 3px 0 rgba(0,0,0,0.18),
+    inset 0 2px 3px rgba(255,255,255,0.85),
+    inset -2px -3px 8px rgba(0,0,0,0.1);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  transform:perspective(600px) rotateX(1deg);
+  transition:transform .15s ease,box-shadow .15s ease;
+}
+.note-card::before{
+  content:"";
+  position:absolute;
+  top:-6px;left:50%;transform:translateX(-50%);
+  width:46px;height:12px;
+  background:rgba(255,255,255,0.42);
+  border:1px solid rgba(255,255,255,0.5);
+  border-radius:2px;
+  box-shadow:0 2px 4px rgba(0,0,0,0.2);
+}
+.note-card:hover{
+  transform:perspective(600px) rotateX(0deg) translateY(-2px);
+  box-shadow:0 14px 26px rgba(0,0,0,0.5),0 4px 0 rgba(0,0,0,0.2),inset 0 2px 4px rgba(255,255,255,0.9);
+}
 .note-card:nth-child(5n+2){background-color:#fbcfe8;border-left-color:#db2777}
 .note-card:nth-child(5n+3){background-color:#bae6fd;border-left-color:#0284c7}
 .note-card:nth-child(5n+4){background-color:#bbf7d0;border-left-color:#16a34a}
 .note-card:nth-child(5n+5){background-color:#fed7aa;border-left-color:#ea580c}
 .note-card .note-info{min-width:0}
-.note-card b{display:block;font-size:14px;color:#111827}
-.note-card small{display:block;color:#475569;margin-top:4px}
-.note-card strong{white-space:nowrap;color:#111827;font-family:ui-monospace,monospace;font-size:16px}
+.note-card b{display:block;font-size:14px;font-weight:900;color:#0f172a;text-shadow:0 1px 0 rgba(255,255,255,0.6)}
+.note-card small{display:block;color:#334155;font-weight:700;margin-top:4px}
+.note-card strong{white-space:nowrap;color:#0f172a;font-family:ui-monospace,Consolas,monospace;font-size:16px;font-weight:900}
 
 /* Mobile Responsive Layout */
 @media(max-width:800px){
@@ -275,8 +405,8 @@ td input{background:#fff;color:#142033;border:1px solid #cbd5e1;padding:7px}
   .top{margin-bottom:2px;gap:7px;flex-shrink:0}
   .top-brand-logo{width:38px;height:38px;min-width:38px;flex-basis:38px}
   .solar{height:36px;flex-basis:22%;width:22%;min-width:42px}
-  .brand-text{font-size:15px;letter-spacing:.1px}
-  .brand-subtext{font-size:8px;letter-spacing:.7px}
+  .brand-text{font-size:17px;letter-spacing:.2px}
+  .brand-subtext{font-size:9.5px;letter-spacing:.9px}
   .lcdframe{margin-bottom:2px;padding:6px;flex:1 1 auto;min-height:170px;display:flex;flex-direction:column}
   .lcd{flex:1;height:100%;min-height:0;padding:10px 12px}
   .expr{font-size:15px;line-height:1.25;min-height:54px;max-height:100%;white-space:normal;word-break:break-word;overflow-y:auto;overflow-x:hidden}
@@ -300,23 +430,35 @@ td input{background:#fff;color:#142033;border:1px solid #cbd5e1;padding:7px}
 @media(max-width:360px){
   .top-brand-logo{width:34px;height:34px;min-width:34px;flex-basis:34px}
   .solar{min-width:36px}
-  .brand-text{font-size:13px}
-  .brand-subtext{font-size:7px}
+  .brand-text{font-size:14.5px}
+  .brand-subtext{font-size:8.5px}
 }
 
-/* Print Layout */
+/* Print Layout: Clean Item Names & Prices Only (No Table Boxes/Borders) + Keep Logo */
 @media print{
   body{background:#fff!important;color:#111!important}
   .app{display:block;padding:0}
   .calc,.side>.panel:not(#billPanel),.panelhead,.actions,.no-print{display:none!important}
   #billPanel{display:block!important;border:0;box-shadow:none;background:#fff;color:#111}
   #billPanel .panelbody{padding:0}
-  #receipt{color:#111!important;border:1px solid #aaa;padding:18px}
-  #receipt *{color:#111!important}
-  #receipt table{min-width:0}
-  #receipt input{border:0;background:transparent;color:#111;padding:0}
-  #receipt .total{background:#f2f2f2}
-  .receipt-brand{background:#fff!important;border:1px solid #aaa}
+  #receipt{color:#111!important;border:none!important;padding:16px;box-shadow:none!important;background:#fff!important}
+  #receipt *{color:#111!important;box-shadow:none!important}
+  #receipt .receipt-brand{background:#fff!important;border:none!important;border-bottom:1.5px solid #222!important;border-radius:0!important;padding:8px 0 12px!important}
+  #receipt .logo-frame{display:grid!important;border:none!important;background:transparent!important}
+  #receipt .logo-frame img{display:block!important}
+  #receipt .tablewrap{border:none!important;background:#fff!important;box-shadow:none!important;border-radius:0!important;margin-top:14px!important}
+  #receipt table,#receipt thead,#receipt tbody,#receipt tr,#receipt th,#receipt td{
+    border:none!important;
+    background:#fff!important;
+    border-radius:0!important;
+    padding:4px 2px!important;
+    min-width:0!important;
+  }
+  #receipt th{border-bottom:1px solid #999!important;font-weight:800!important}
+  #receipt th:first-child,#receipt td:first-child{display:none!important}
+  #receipt input{border:none!important;background:transparent!important;color:#111!important;padding:0!important;font-weight:600!important}
+  #receipt input[inputmode="decimal"]{text-align:right!important}
+  #receipt .total{background:#fff!important;border:none!important;border-top:1.5px solid #222!important;border-radius:0!important;padding:10px 0 4px!important}
   .logo-shape{display:none!important}
 }
 </style>
@@ -336,14 +478,14 @@ td input{background:#fff;color:#142033;border:1px solid #cbd5e1;padding:7px}
   <button class="key gold" data-action="undo">◀</button><button class="key gold" data-action="redo">▶</button><button class="key" data-num="0">0</button><button class="key" data-num=".">.</button>
   <button class="key blue wide" data-action="bill">PRINT / BILL <svg class="printer-icon" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="printerMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5fbff"/><stop offset=".28" stop-color="#9fdcff"/><stop offset=".62" stop-color="#3187c9"/><stop offset="1" stop-color="#123c70"/></linearGradient></defs><path d="M9 11V4h14v7M8 23H5a2 2 0 0 1-2-2v-8a3 3 0 0 1 3-3h20a3 3 0 0 1 3 3v8a2 2 0 0 1-2 2h-3" fill="url(#printerMetal)" stroke="#d9f2ff" stroke-width="1.5"/><path d="M9 19h14v9H9z" fill="url(#printerMetal)" stroke="#e4f6ff" stroke-width="1.5"/><path d="M11 7h10M11 23h10" stroke="#fff" stroke-width="1.2" opacity=".8"/><circle cx="24" cy="15" r="1.4" fill="#fff"/></svg></button><button class="key green" data-action="equals">=</button>
  </div>
- <div class="footer"><span class="footer-brand"><b>D</b> DIGI PRO <i>· PREMIUM EDITION</i></span><button data-action="notes">📌 NOTES (<span id="noteCount">0</span>)</button></div>
+ <div class="footer"><span class="footer-brand"><b>D</b><span class="footer-brand-stack"><span class="footer-brand-title">DIGI PRO</span><i>PREMIUM EDITION</i></span></span><button data-action="notes">📌 NOTES (<span id="noteCount">0</span>)</button></div>
 </section>
 <section class="side">
  <section class="panel" id="billPanel"><div class="panelhead"><h2>🧾 BILL & RECEIPT</h2><div><span class="muted">Editable invoice</span><button type="button" class="close-side-btn" id="closeSidePanel" title="Close Receipt Panel">✕</button></div></div><div class="panelbody">
   <div id="receipt">
    <div class="receipt-brand"><div class="receipt-brand-name"><h2 id="receiptBusinessName">DIGI CALCULATOR PREMIUM</h2><div class="muted" id="receiptSubtitle">PAYMENT RECEIPT</div></div><div class="receipt-logo-column"><div class="logo-frame-wrap"><div class="logo-frame no-print" id="logoHold" title="ലോഗോയിൽ 5 സെക്കൻഡ് അമർത്തുക"><span id="logoPlaceholder">D</span><img id="logoPreview" class="logoPreview hide" alt="Business logo"></div><select id="logoShape" class="no-print logo-shape" aria-label="Logo frame shape"><option value="circle">Round</option><option value="rounded">Rounded</option><option value="square">Square</option><option value="diamond">Diamond</option></select></div></div></div>
    <div class="formgrid"><div class="field"><label>Customer / Bill Title</label><input id="customer" placeholder="Customer name"></div><div class="field"><label>Mobile / WhatsApp</label><input id="mobile" inputmode="tel" placeholder="+91..."></div><div class="field"><label>Bill Date</label><input id="billDate" type="date"></div><div class="field"><label>Currency</label><select id="currency"><option value="INR" selected>INR – Indian Rupee (₹)</option><option value="AED">AED – UAE Dirham (د.إ)</option><option value="USD">USD – US Dollar ($)</option><option value="SAR">SAR – Saudi Riyal (ر.س)</option><option value="GBP">GBP – Pound (£)</option><option value="EUR">EUR – Euro (€)</option><option value="QAR">QAR – Qatari Riyal (ر.ق)</option><option value="KWD">KWD – Kuwaiti Dinar (د.ك)</option><option value="OMR">OMR – Omani Rial (ر.ع.)</option><option value="BHD">BHD – Bahraini Dinar (د.ب)</option><option value="LKR">LKR – Sri Lankan Rupee (Rs)</option><option value="BDT">BDT – Bangladeshi Taka (৳)</option></select></div></div>
-   <div class="tablewrap"><table><thead><tr><th style="width:48px">#</th><th>Description</th><th style="width:120px">Amount</th><th class="no-print" style="width:42px"></th></tr></thead><tbody id="billRows"></tbody></table></div>
+   <div class="tablewrap"><table><thead><tr><th style="width:28px">#</th><th>Description</th><th style="width:105px">Amount</th><th class="no-print" style="width:32px"></th></tr></thead><tbody id="billRows"></tbody></table></div>
    <div class="actions no-print"><button class="btn gray" id="addRow">+ ADD ITEM</button><button class="btn gold" id="useCalc">USE CALCULATOR TOTAL</button></div>
    <div class="total"><b>GRAND TOTAL</b><strong id="billTotal">0.00</strong><div class="inwords" id="billWords">Zero</div></div>
    <div style="margin-top:12px;font-size:12px;line-height:1.7"><b>Payment details</b><br><span id="paymentDetails">Edit your payment details in the settings below.</span></div>
@@ -351,6 +493,25 @@ td input{background:#fff;color:#142033;border:1px solid #cbd5e1;padding:7px}
   </div>
   <div class="actions no-print"><button class="btn green" id="saveBill">SAVE BILL</button><button class="btn" id="shareBill">WHATSAPP SHARE</button><button class="btn gray" id="printBill">PRINT / SAVE PDF</button><button class="btn red" id="clearBill">CLEAR BILL</button></div>
   <div class="hint">PDF സേവ് ചെയ്യാൻ Print അമർത്തി Android/Chrome-ൽ “Save as PDF” തിരഞ്ഞെടുക്കുക. WhatsApp share message opens with the bill summary.</div>
+  <div id="printPreviewCard" style="margin-top:14px;background:#fff;color:#111;border-radius:10px;padding:14px;box-shadow:0 8px 22px rgba(0,0,0,0.45);border:1px solid #d6b56e">
+    <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1.5px solid #222;padding-bottom:6px;margin-bottom:8px">
+      <div>
+        <div id="ppBusiness" style="font:900 15px Georgia,serif;color:#111">DIGI CALCULATOR PREMIUM</div>
+        <div id="ppMeta" style="font-size:10px;color:#444"></div>
+      </div>
+      <div style="font-size:10px;font-weight:800;color:#76531e;letter-spacing:.6px">PRINT VIEW</div>
+    </div>
+    <div id="ppItems" style="font-family:ui-monospace,Consolas,monospace;font-size:12.5px;line-height:1.65;color:#111"></div>
+    <div style="border-top:1.5px solid #222;margin-top:8px;padding-top:6px;display:flex;justify-content:space-between;font-weight:900;font-size:14px;color:#111">
+      <span>TOTAL</span>
+      <span id="ppTotal">₹0.00 INR</span>
+    </div>
+    <div id="ppWords" style="font-size:10px;color:#333;margin-top:3px">Zero INR ONLY</div>
+    <div class="actions no-print" style="margin-top:10px">
+      <button type="button" class="btn gold" id="downloadPngBtn">DOWNLOAD PNG</button>
+      <button type="button" class="btn gray" id="downloadPdfBtn">DOWNLOAD PDF</button>
+    </div>
+  </div>
  </div></section>
  <section class="panel"><div class="panelhead"><h2>📌 SAVED NOTES & BILL HISTORY</h2><button class="btn red small" id="clearHistory">CLEAR ALL</button></div><div class="panelbody"><div class="history" id="history"><div class="empty">No saved records yet. Press M or SAVE BILL.</div></div></div></section>
  <section class="panel"><div class="panelhead"><h2>⚙️ BUSINESS SETTINGS</h2></div><div class="panelbody"><div class="formgrid"><div class="field full"><label>Business / Shop Name</label><input id="businessName" value="DIGI CALCULATOR PREMIUM"></div><div class="field full"><label>Receipt Heading</label><input id="receiptHeading" value="DIGI CALCULATOR PREMIUM" placeholder="e.g. DigiApp Calculator Pro"></div><div class="field full"><label>Receipt Subtitle</label><input id="receiptSubtitleInput" value="PAYMENT RECEIPT" placeholder="e.g. TAX INVOICE / RECEIPT"></div><div class="field full"><label>ബിസിനസ് ലോഗോ അപ്‌ലോഡ്</label><input id="logoFile" type="file" accept="image/*"></div><div class="field full sound-setting"><label for="keySoundToggle">കാൽക്കുലേറ്റർ ബട്ടൺ ശബ്ദം</label><label class="sound-switch"><input type="checkbox" id="keySoundToggle" checked><span>ശബ്ദം ഓൺ / ഓഫ്</span></label><label for="keySoundStyle" style="display:block;margin-top:10px;color:#d9c28e;font-weight:800">ശബ്ദത്തിന്റെ തരം</label><select id="keySoundStyle" style="width:100%;margin-top:6px;padding:9px;border:1px solid #574624;border-radius:7px;background:#111;color:#f7f4ec"><option value="double">Soft Double Tap</option><option value="click">Classic Click</option><option value="beep">Digital Beep</option><option value="silent">Silent</option></select><small class="sound-note">ശബ്ദം ON/OFF ചെയ്യാനും ഇഷ്ടമുള്ള ശബ്ദം തിരഞ്ഞെടുക്കാനും കഴിയും.</small></div><div class="field"><label>Payment ID / UPI</label><input id="paymentId" placeholder="Your UPI / bank details"></div><div class="field"><label>Contact Number</label><input id="contactNo" placeholder="Your contact number"></div></div><div class="actions"><button class="btn" id="applySettings">APPLY DETAILS</button><button class="btn gray" id="exportData">BACKUP DATA</button><label class="btn gray" for="importData" style="cursor:pointer">RESTORE BACKUP</label><input id="importData" class="hide" type="file" accept="application/json"></div><p class="hint">കണക്കുകളും സേവ് ചെയ്ത നോട്ടുകളും ഈ ബ്രൗസറിലെ local storage-ൽ സൂക്ഷിക്കും. Browser data clear ചെയ്താൽ നഷ്ടപ്പെടാം; Backup Data ഉപയോഗിച്ച് JSON backup എടുക്കുക.</p></div></section>
@@ -437,7 +598,7 @@ function del(){if(waiting){current='0';waiting=false}else current=current.length
 function undo(){if(steps.length<2){toast('No previous step');return}if(stepIndex===-1)stepIndex=steps.length-2;else stepIndex=Math.max(0,stepIndex-1);const s=steps[stepIndex];current=s.current;first=s.first;operator=s.operator;waiting=s.waiting;expression=s.expression;tapeTokens=[...(s.tapeTokens||[])];live();toast('Previous step')}
 function redo(){if(stepIndex===-1||stepIndex>=steps.length-1){toast('Latest step');return}stepIndex++;const s=steps[stepIndex];current=s.current;first=s.first;operator=s.operator;waiting=s.waiting;expression=s.expression;tapeTokens=[...(s.tapeTokens||[])];live()}
 function addRow(desc='',amount=''){rows.push({desc,amount});renderRows()}
-function renderRows(){const body=$('billRows');body.innerHTML='';rows.forEach((r,i)=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${i+1}</td><td><input aria-label="Item description" placeholder="Item / service" value=""></td><td><input aria-label="Amount" inputmode="decimal" placeholder="0.00" value=""></td><td class="no-print"><button class="btn red small" type="button">×</button></td>`;const ins=tr.querySelectorAll('input');ins[0].value=r.desc;ins[1].value=r.amount;ins[0].addEventListener('input',e=>{r.desc=e.target.value});ins[1].addEventListener('input',e=>{r.amount=e.target.value;updateTotal()});tr.querySelector('button').addEventListener('click',()=>{if(rows.length===1){r.desc='';r.amount=''}else rows.splice(i,1);renderRows()});body.appendChild(tr)});updateTotal()}
+function renderRows(){const body=$('billRows');body.innerHTML='';rows.forEach((r,i)=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${i+1}</td><td><input aria-label="Item description" placeholder="Item / service" value=""></td><td><input aria-label="Amount" inputmode="decimal" placeholder="0.00" value=""></td><td class="no-print" style="text-align:center"><button class="row-del-x" type="button" title="Remove">✕</button></td>`;const ins=tr.querySelectorAll('input');ins[0].value=r.desc;ins[1].value=r.amount;ins[0].addEventListener('input',e=>{r.desc=e.target.value});ins[1].addEventListener('input',e=>{r.amount=e.target.value;updateTotal()});tr.querySelector('button').addEventListener('click',()=>{if(rows.length===1){r.desc='';r.amount=''}else rows.splice(i,1);renderRows()});body.appendChild(tr)});updateTotal()}
 function total(){return rows.reduce((s,r)=>s+(Number(r.amount)||0),0)}function updateTotal(){const t=total();$('billTotal').textContent=money(t)+' '+$('currency').value;$('billWords').textContent=words(t)+' '+$('currency').value+' ONLY'}
 function billFromCalc(){const n=Number(current)||0;rows=[{desc:'Calculator total',amount:String(n)}];renderRows();$('billPanel').scrollIntoView({behavior:'smooth',block:'start'})}
 function saveRecord(){const t=total();const rec={id:Date.now(),name:$('customer').value.trim()||'Quick Note',date:$('billDate').value||new Date().toISOString().slice(0,10),total:t,currency:$('currency').value,rows:rows.map(x=>({...x})),mobile:$('mobile').value};records.unshift(rec);persist();renderHistory();toast('Saved successfully')}
@@ -624,4 +785,208 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 })();
 </script>
 
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  function updatePrintPreview(){
+    const biz = ($('receiptHeading')?.value || $('businessName')?.value || 'DIGI CALCULATOR PREMIUM').trim();
+    const cust = ($('customer')?.value || '').trim();
+    const dt = $('billDate')?.value || '';
+    const ppBiz = $('ppBusiness'); if (ppBiz) ppBiz.textContent = biz;
+    const ppMeta = $('ppMeta'); if (ppMeta) ppMeta.textContent = [cust, dt].filter(Boolean).join(' · ');
+    const ppItems = $('ppItems');
+    if (ppItems) {
+      const trs = [...document.querySelectorAll('#billRows tr')];
+      let htmlRows = '';
+      trs.forEach(tr => {
+        const ins = tr.querySelectorAll('input');
+        const desc = (ins[0]?.value || '').trim();
+        const amt = (ins[1]?.value || '').trim();
+        if (!desc && !amt) return;
+        const num = parseFloat(amt) || 0;
+        const sign = num < 0 ? '− ' : '+ ';
+        htmlRows += '<div style="display:flex;justify-content:space-between;gap:8px;padding:1px 0"><span>' +
+          (desc || 'Item').replace(/</g,'&lt;') + '</span><span style="white-space:nowrap;font-weight:700">' +
+          sign + Math.abs(num).toFixed(2) + '</span></div>';
+      });
+      ppItems.innerHTML = htmlRows || '<div style="color:#888;font-size:11px">No items added yet.</div>';
+    }
+    const ppTotal = $('ppTotal'); if (ppTotal && $('billTotal')) ppTotal.textContent = $('billTotal').textContent;
+    const ppWords = $('ppWords'); if (ppWords && $('billWords')) ppWords.textContent = $('billWords').textContent;
+  }
+
+  function downloadPreviewPng(){
+    const canvas = document.createElement('canvas');
+    const trs = [...document.querySelectorAll('#billRows tr')].filter(tr => {
+      const ins = tr.querySelectorAll('input');
+      return (ins[0]?.value || '').trim() || (ins[1]?.value || '').trim();
+    });
+    const w = 640, h = 210 + Math.max(1, trs.length) * 36;
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#111111'; ctx.font = 'bold 24px Georgia, serif';
+    ctx.fillText(($('receiptHeading')?.value || $('businessName')?.value || 'DIGI CALCULATOR PREMIUM'), 30, 48);
+    ctx.font = '14px Arial, sans-serif'; ctx.fillStyle = '#444444';
+    const meta = [($('customer')?.value||'').trim(), $('billDate')?.value||''].filter(Boolean).join(' · ');
+    if (meta) ctx.fillText(meta, 30, 72);
+    ctx.strokeStyle = '#222222'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(30, 86); ctx.lineTo(w-30, 86); ctx.stroke();
+    let y = 118;
+    ctx.font = '16px monospace'; ctx.fillStyle = '#111111';
+    if (!trs.length) {
+      ctx.fillStyle = '#777777'; ctx.fillText('No items', 30, y); y += 34;
+    } else {
+      trs.forEach(tr => {
+        const ins = tr.querySelectorAll('input');
+        const desc = (ins[0]?.value || 'Item').trim();
+        const num = parseFloat(ins[1]?.value) || 0;
+        const amtText = (num < 0 ? '- ' : '+ ') + Math.abs(num).toFixed(2);
+        ctx.fillStyle = '#111111'; ctx.textAlign = 'left'; ctx.fillText(desc, 30, y);
+        ctx.textAlign = 'right'; ctx.fillText(amtText, w-30, y);
+        y += 34;
+      });
+    }
+    ctx.strokeStyle = '#222222'; ctx.beginPath(); ctx.moveTo(30, y - 10); ctx.lineTo(w-30, y - 10); ctx.stroke();
+    ctx.font = 'bold 20px Arial, sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#111111';
+    ctx.fillText('TOTAL', 30, y + 20);
+    ctx.textAlign = 'right'; ctx.fillText($('billTotal')?.textContent || '0.00', w-30, y + 20);
+    ctx.font = '12px Arial, sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#444444';
+    ctx.fillText($('billWords')?.textContent || '', 30, y + 44);
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = 'digi-bill-receipt.png';
+    a.click();
+  }
+
+  document.addEventListener('input', updatePrintPreview);
+  document.addEventListener('click', () => setTimeout(updatePrintPreview, 60));
+  window.addEventListener('DOMContentLoaded', () => {
+    updatePrintPreview();
+    const pngBtn = $('downloadPngBtn'); if (pngBtn) pngBtn.addEventListener('click', downloadPreviewPng);
+    const pdfBtn = $('downloadPdfBtn'); if (pdfBtn) pdfBtn.addEventListener('click', () => window.print());
+  });
+  setTimeout(updatePrintPreview, 150);
+})();
+</script>
+
+<input type="file" id="ocrCameraInput" accept="image/*" capture="environment" style="display:none">
+<div id="ocrModal" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(5,10,18,0.88);align-items:center;justify-content:center;padding:16px">
+  <div style="width:100%;max-width:360px;background:linear-gradient(145deg,#1b2a3e,#0e1724);border:2px solid #d6b56e;border-radius:16px;padding:16px;color:#f8f2e5;box-shadow:0 16px 40px #000c">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3 style="margin:0;font-size:15px;color:#f5d787;letter-spacing:.6px">📷 PAPER OCR SCANNER</h3>
+      <button type="button" id="ocrCloseBtn" style="background:transparent;border:none;color:#ff4d57;font-size:20px;font-weight:900;cursor:pointer">✕</button>
+    </div>
+    <p style="font-size:11.5px;color:#cbd5e1;margin:0 0 12px;line-height:1.45">പേപ്പറിൽ എഴുതിയ കണക്കുകളുടെ ഫോട്ടോ എടുക്കുകയോ ഗാലറിയിൽ നിന്ന് തിരഞ്ഞെടുക്കുകയോ ചെയ്യുക. <b>+</b>, <b>−</b>, <b>×</b>, <b>÷</b> ചിഹ്നങ്ങൾ തനിയെ തിരിച്ചറിഞ്ഞ് കാൽക്കുലേറ്റ് ചെയ്യും.</p>
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      <button type="button" id="ocrTakePhotoBtn" class="btn gold" style="flex:1">📸 TAKE PHOTO</button>
+      <button type="button" id="ocrUploadBtn" class="btn gray" style="flex:1">🖼 GALLERY</button>
+    </div>
+    <div id="ocrStatus" style="font-size:11.5px;color:#9ae8c9;min-height:18px;text-align:center"></div>
+  </div>
+</div>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const solar = $('solarHideBtn');
+  const modal = $('ocrModal');
+  const closeBtn = $('ocrCloseBtn');
+  const takeBtn = $('ocrTakePhotoBtn');
+  const upBtn = $('ocrUploadBtn');
+  const fileIn = $('ocrCameraInput');
+  const statusEl = $('ocrStatus');
+
+  if (solar && modal) {
+    solar.addEventListener('click', () => { modal.style.display = 'flex'; statusEl.textContent = ''; });
+  }
+  if (closeBtn && modal) {
+    closeBtn.addEventListener('click', () => { modal.style.display = 'none'; });
+  }
+  if (takeBtn && fileIn) {
+    takeBtn.addEventListener('click', () => {
+      fileIn.setAttribute('capture', 'environment');
+      fileIn.value = '';
+      fileIn.click();
+    });
+  }
+  if (upBtn && fileIn) {
+    upBtn.addEventListener('click', () => {
+      fileIn.removeAttribute('capture');
+      fileIn.value = '';
+      fileIn.click();
+    });
+  }
+
+  function parseAndCalculateOcr(text){
+    const cleaned = text
+      .replace(/[×xX]/g, '*')
+      .replace(/[÷]/g, '/')
+      .replace(/[−–—]/g, '-')
+      .replace(/,/g, '');
+    const lines = cleaned.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    let exprParts = [];
+    let running = 0;
+    let foundAny = false;
+
+    for (const line of lines) {
+      // Check if line is a direct math expression like 100 + 50 - 20
+      const exprMatch = line.match(/[\d.]+(?:\s*[+\-*/]\s*[\d.]+)+/);
+      if (exprMatch) {
+        try {
+          const val = Function('"use strict";return (' + exprMatch[0] + ')')();
+          if (isFinite(val)) {
+            exprParts.push(exprMatch[0]);
+            running += val;
+            foundAny = true;
+            continue;
+          }
+        } catch(e){}
+      }
+      // Otherwise look for a signed number at the end of a line like "Item 1 +250" or "Discount -50"
+      const numMatch = line.match(/([+\-])?\s*(\d+(?:\.\d+)?)$/);
+      if (numMatch) {
+        const sign = numMatch[1] === '-' ? -1 : 1;
+        const num = parseFloat(numMatch[2]);
+        if (!isNaN(num)) {
+          exprParts.push((sign < 0 ? '- ' : '+ ') + num);
+          running += sign * num;
+          foundAny = true;
+        }
+      }
+    }
+
+    if (!foundAny) return null;
+    return { expr: exprParts.join(' '), total: Number(running.toFixed(6)) };
+  }
+
+  if (fileIn) {
+    fileIn.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (typeof Tesseract === 'undefined') {
+        statusEl.textContent = 'OCR ലോഡ് ചെയ്യാൻ ഇന്റർനെറ്റ് കണക്ഷൻ ആവശ്യമാണ്.';
+        return;
+      }
+      statusEl.textContent = '⏳ സ്കാൻ ചെയ്യുന്നു... ദയവായി കാത്തിരിക്കുക';
+      try {
+        const res = await Tesseract.recognize(file, 'eng');
+        const result = parseAndCalculateOcr(res.data.text || '');
+        if (!result) {
+          statusEl.textContent = 'കണക്കുകൾ വ്യക്തമായി വായിക്കാൻ കഴിഞ്ഞില്ല. നല്ല വെളിച്ചത്തിൽ ഒന്നുകൂടി ഫോട്ടോ എടുക്കൂ.';
+          return;
+        }
+        // Display directly on calculator LCD
+        const exprEl = $('expr');
+        const dispEl = $('display');
+        if (exprEl) exprEl.textContent = 'OCR: ' + result.expr + ' =';
+        if (dispEl) dispEl.textContent = Number(result.total).toLocaleString('en-IN', { maximumFractionDigits: 6 });
+        statusEl.textContent = '✅ പൂർത്തിയായി! Total: ' + result.total;
+        setTimeout(() => { modal.style.display = 'none'; }, 900);
+      } catch (err) {
+        statusEl.textContent = 'OCR സ്കാനിംഗ് പരാജയപ്പെട്ടു. വീണ്ടും ശ്രമിക്കൂ.';
+      }
+    });
+  }
+})();
+</script>
 </body></html>
