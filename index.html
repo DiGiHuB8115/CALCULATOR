@@ -762,6 +762,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   const banner = document.getElementById('pwaInstallBanner');
   const installBtn = document.getElementById('pwaInstallNowBtn');
   const closeBtn = document.getElementById('pwaInstallCloseBtn');
+  const DISMISS_KEY = 'digiCalcInstallDismissed';
 
   function isAlreadyInstalled() {
     return window.matchMedia('(display-mode: standalone)').matches ||
@@ -769,18 +770,18 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
            window.navigator.standalone === true;
   }
 
-  window.addEventListener('load', () => {
-    if (!isAlreadyInstalled() && banner) {
-      banner.style.display = 'flex';
-    }
-  });
+  function maybeShowBanner() {
+    if (isAlreadyInstalled() || !banner) return;
+    try {
+      if (localStorage.getItem(DISMISS_KEY) === 'yes') return;
+    } catch (e) {}
+    banner.style.display = 'flex';
+  }
 
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredInstallPrompt = e;
-    if (!isAlreadyInstalled() && banner) {
-      banner.style.display = 'flex';
-    }
+    maybeShowBanner();
   });
 
   if (installBtn) {
@@ -791,21 +792,22 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
           await deferredInstallPrompt.userChoice;
         } catch (err) {}
         deferredInstallPrompt = null;
-        if (banner) banner.style.display = 'none';
-      } else {
-        alert('ഇൻസ്റ്റാൾ ചെയ്യാൻ ബ്രൗസറിന്റെ മുകളിലെ 3 ഡോട്ടിൽ (⋮) തൊട്ട് "Install app" അല്ലെങ്കിൽ "Add to Home screen" തിരഞ്ഞെടുക്കുക.');
       }
+      try { localStorage.setItem(DISMISS_KEY, 'yes'); } catch (e) {}
+      if (banner) banner.style.display = 'none';
     });
   }
 
   if (closeBtn) {
     closeBtn.addEventListener('click', () => {
+      try { localStorage.setItem(DISMISS_KEY, 'yes'); } catch (e) {}
       if (banner) banner.style.display = 'none';
     });
   }
 
   window.addEventListener('appinstalled', () => {
     deferredInstallPrompt = null;
+    try { localStorage.setItem(DISMISS_KEY, 'yes'); } catch (e) {}
     if (banner) banner.style.display = 'none';
   });
 })();
