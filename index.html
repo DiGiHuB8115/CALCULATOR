@@ -23,6 +23,11 @@
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;min-height:100vh;font-family:Inter,system-ui,Arial,sans-serif;background:#25384e;color:#142235;overflow-x:hidden}
 
+
+/* Hide all scrollbars completely on both mobile & desktop */
+::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+html,body{scrollbar-width:none!important;-ms-overflow-style:none!important;overflow-x:hidden!important}
+
 /* App Layout: Zero outer grey margin — pure Calculator-only compact window on launch, side-by-side when PRINT/BILL or NOTES opens */
 .app{width:100%;max-width:388px;margin:0 auto;padding:0;display:grid;grid-template-columns:1fr;gap:12px;align-items:start;justify-items:center;background:transparent;transition:max-width .2s ease}
 .app.bill-open{max-width:948px;grid-template-columns:388px minmax(340px,1fr);justify-items:stretch;padding:6px}
@@ -183,6 +188,37 @@ html,body{margin:0;padding:0;min-height:100vh;font-family:Inter,system-ui,Arial,
 .key.gold{background:linear-gradient(180deg,#e9edf0,#b8c2ca 65%,#8795a2);border-color:#f8fbfd;color:#18304b;text-shadow:0 1px 0 #fff}
 .key.green{background:linear-gradient(180deg,#28b889,#07835e 65%,#07553f);border-color:#9ae8c9}
 .key.wide{grid-column:span 3;font-size:22px;background:linear-gradient(180deg,#39a9d6,#1478aa 65%,#0a4d79);border-color:#a1dff4;display:flex;align-items:center;justify-content:center;gap:7px}
+.key.print-big{grid-column:span 2;min-height:80px;font-size:19px;background:linear-gradient(180deg,#39a9d6,#1478aa 65%,#0a4d79);border-color:#a1dff4;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 6px}
+.key.notes-btn3d{
+  position:relative;
+  min-height:80px;
+  background:linear-gradient(180deg,#4a5d75 0%,#263548 52%,#131e2c 100%);
+  border:2px solid #9db2c9;
+  color:#f8fafc;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 5px 0 #0e1724,0 8px 14px rgba(0,0,0,0.5),inset 0 2px 3px rgba(255,255,255,0.38),inset 0 -3px 6px rgba(0,0,0,0.55);
+}
+.key.notes-btn3d:active{transform:translateY(3px);box-shadow:0 2px 0 #0e1724}
+.notes-ico{
+  font-size:34px;
+  line-height:1;
+  filter:drop-shadow(0 3px 2px rgba(0,0,0,0.75)) drop-shadow(0 6px 6px rgba(0,0,0,0.45));
+  transform:perspective(200px) rotateX(8deg) rotate(-12deg);
+  display:inline-block;
+}
+.note-badge{
+  position:absolute;top:4px;right:8px;
+  background:transparent;border:none;padding:0;
+  color:#ffe082;
+  font:900 18px/1 Inter,Arial,sans-serif;
+  text-shadow:
+    0 1px 0 #b45309,
+    0 2px 0 #78350f,
+    0 3px 4px rgba(0,0,0,0.9),
+    0 0 6px rgba(255,224,130,0.45);
+}
+.note-badge:empty{display:none}
+.key.equals-big{min-height:80px;font-size:38px}
 .printer-icon{width:25px;height:25px;vertical-align:-5px;margin-left:7px;filter:drop-shadow(0 2px 1px #0009) drop-shadow(0 0 3px #7bcaff88)}
 
 /* Footer */
@@ -192,48 +228,36 @@ html,body{margin:0;padding:0;min-height:100vh;font-family:Inter,system-ui,Arial,
   min-width:0;
   display:flex;
   align-items:center;
-  justify-content:center;
-  gap:6px;
-  background:linear-gradient(180deg,#23262b 0%,#0b0d10 55%,#14171c 100%);
-  border:2px solid #d6b56e;
-  border-radius:10px;
-  padding:7px 10px;
-  box-shadow:
-    inset 0 2px 3px rgba(255,235,175,0.28),
-    inset 0 -3px 5px rgba(0,0,0,0.85),
-    0 3px 0 #7a581d,
-    0 5px 10px rgba(0,0,0,0.55);
+  justify-content:flex-start;
+  background:transparent;
+  border:none;
+  padding:4px 2px;
+  box-shadow:none;
   overflow:hidden;
-}
-.footer-brand b{
-  display:inline-grid;place-items:center;width:22px;height:22px;flex-shrink:0;
-  border:1.5px solid #ffe49c;border-radius:5px;
-  background:linear-gradient(145deg,#ffe49c 0%,#d6b56e 45%,#8e6c2d 100%);
-  color:#111317;
-  font:900 13px Georgia,serif;font-style:italic;
-  box-shadow:inset 0 1px 2px rgba(255,255,255,0.75),0 2px 3px rgba(0,0,0,0.65);
 }
 .footer-brand-stack{
   display:flex;
   align-items:center;
-  justify-content:center;
-  gap:5px;
+  justify-content:flex-start;
+  gap:6px;
   min-width:0;
   white-space:nowrap;
 }
 .footer-brand-title,
 .footer-brand-stack i{
   font-family:Georgia,'Times New Roman',serif;
-  font-size:clamp(10.5px,3vw,12.5px);
+  font-size:clamp(11px,3.2vw,13.5px);
   font-weight:900;
   font-style:normal;
-  letter-spacing:.7px;
-  line-height:1;
-  background:linear-gradient(180deg,#fff9dc 0%,#f0ca72 35%,#b5842a 72%,#ffe49c 100%);
-  -webkit-background-clip:text;
-  background-clip:text;
-  color:transparent;
-  filter:drop-shadow(0 1px 0 #5c3f0c) drop-shadow(0 2px 2px rgba(0,0,0,0.95));
+  letter-spacing:.9px;
+  line-height:1.1;
+  color:#111317;
+  -webkit-text-stroke:0.7px #d6b56e;
+  paint-order:stroke fill;
+  text-shadow:
+    0 1px 0 #f5d787,
+    0 2px 2px rgba(0,0,0,0.38),
+    0 0 1px #8e6c2d;
 }
 .footer button{background:linear-gradient(180deg,#40536a,#1d3047);border:1px solid #8fa2b5;color:#f2f7fb;border-radius:7px;padding:7px 10px;font-weight:800;cursor:pointer;box-shadow:0 2px 5px #0004}
 
@@ -412,9 +436,12 @@ td input[inputmode="decimal"]{
   .expr{font-size:15px;line-height:1.25;min-height:54px;max-height:100%;white-space:normal;word-break:break-word;overflow-y:auto;overflow-x:hidden}
   .display{font-size:clamp(38px,10.5vw,54px);line-height:1.08}
   .words{margin-bottom:2px;padding:7px 5px;min-height:30px;font-size:10px;line-height:1.2;flex-shrink:0}
-  .keys{flex:0 0 auto;grid-template-rows:repeat(6,58px);align-content:end;gap:7px 4px}
+  .keys{flex:0 0 auto;grid-template-rows:repeat(5,58px) 84px;align-content:end;gap:7px 4px}
   .key{min-height:0;height:100%;font-size:27px;border-radius:9px}
   .key.wide{font-size:18px}
+  .key.print-big{font-size:16px;min-height:0}
+  .key.notes-btn3d,.key.equals-big{min-height:0}
+  .key.equals-big{font-size:36px}
   .footer{margin-top:2px;font-size:9px;flex-shrink:0}
   .footer button{padding:6px 8px}
   .side{display:none;position:fixed;inset:0;z-index:50;overflow-y:auto;width:100%;max-width:none;margin:0;padding:max(10px,env(safe-area-inset-top)) 10px max(14px,env(safe-area-inset-bottom));background:#080808}
@@ -476,9 +503,8 @@ td input[inputmode="decimal"]{
   <button class="key" data-num="4">4</button><button class="key" data-num="5">5</button><button class="key" data-num="6">6</button><button class="key" data-op="-">−</button>
   <button class="key" data-num="1">1</button><button class="key" data-num="2">2</button><button class="key" data-num="3">3</button><button class="key" data-op="+">+</button>
   <button class="key gold" data-action="undo">◀</button><button class="key gold" data-action="redo">▶</button><button class="key" data-num="0">0</button><button class="key" data-num=".">.</button>
-  <button class="key blue wide" data-action="bill">PRINT / BILL <svg class="printer-icon" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="printerMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5fbff"/><stop offset=".28" stop-color="#9fdcff"/><stop offset=".62" stop-color="#3187c9"/><stop offset="1" stop-color="#123c70"/></linearGradient></defs><path d="M9 11V4h14v7M8 23H5a2 2 0 0 1-2-2v-8a3 3 0 0 1 3-3h20a3 3 0 0 1 3 3v8a2 2 0 0 1-2 2h-3" fill="url(#printerMetal)" stroke="#d9f2ff" stroke-width="1.5"/><path d="M9 19h14v9H9z" fill="url(#printerMetal)" stroke="#e4f6ff" stroke-width="1.5"/><path d="M11 7h10M11 23h10" stroke="#fff" stroke-width="1.2" opacity=".8"/><circle cx="24" cy="15" r="1.4" fill="#fff"/></svg></button><button class="key green" data-action="equals">=</button>
+  <button class="key blue print-big" data-action="bill">PRINT / BILL <svg class="printer-icon" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="printerMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5fbff"/><stop offset=".28" stop-color="#9fdcff"/><stop offset=".62" stop-color="#3187c9"/><stop offset="1" stop-color="#123c70"/></linearGradient></defs><path d="M9 11V4h14v7M8 23H5a2 2 0 0 1-2-2v-8a3 3 0 0 1 3-3h20a3 3 0 0 1 3 3v8a2 2 0 0 1-2 2h-3" fill="url(#printerMetal)" stroke="#d9f2ff" stroke-width="1.5"/><path d="M9 19h14v9H9z" fill="url(#printerMetal)" stroke="#e4f6ff" stroke-width="1.5"/><path d="M11 7h10M11 23h10" stroke="#fff" stroke-width="1.2" opacity=".8"/><circle cx="24" cy="15" r="1.4" fill="#fff"/></svg></button><button class="key notes-btn3d" data-action="notes" aria-label="Sticky Notes" title="Notes"><span class="notes-ico">📌</span><span class="note-badge" id="noteCount"></span></button><button class="key green equals-big" data-action="equals">=</button>
  </div>
- <div class="footer"><span class="footer-brand"><b>D</b><span class="footer-brand-stack"><span class="footer-brand-title">DIGI PRO</span><i>PREMIUM EDITION</i></span></span><button data-action="notes">📌 NOTES (<span id="noteCount">0</span>)</button></div>
 </section>
 <section class="side">
  <section class="panel" id="billPanel"><div class="panelhead"><h2>🧾 BILL & RECEIPT</h2><div><span class="muted">Editable invoice</span><button type="button" class="close-side-btn" id="closeSidePanel" title="Close Receipt Panel">✕</button></div></div><div class="panelbody">
@@ -513,7 +539,7 @@ td input[inputmode="decimal"]{
     </div>
   </div>
  </div></section>
- <section class="panel"><div class="panelhead"><h2>📌 SAVED NOTES & BILL HISTORY</h2><button class="btn red small" id="clearHistory">CLEAR ALL</button></div><div class="panelbody"><div class="history" id="history"><div class="empty">No saved records yet. Press M or SAVE BILL.</div></div></div></section>
+ <section class="panel" id="notesPanel"><div class="panelhead"><h2>📌 SAVED NOTES & BILL HISTORY</h2><button class="btn red small" id="clearHistory">CLEAR ALL</button></div><div class="panelbody"><div class="history" id="history"><div class="empty">No saved records yet. Press M or SAVE BILL.</div></div></div></section>
  <section class="panel"><div class="panelhead"><h2>⚙️ BUSINESS SETTINGS</h2></div><div class="panelbody"><div class="formgrid"><div class="field full"><label>Business / Shop Name</label><input id="businessName" value="DIGI CALCULATOR PREMIUM"></div><div class="field full"><label>Receipt Heading</label><input id="receiptHeading" value="DIGI CALCULATOR PREMIUM" placeholder="e.g. DigiApp Calculator Pro"></div><div class="field full"><label>Receipt Subtitle</label><input id="receiptSubtitleInput" value="PAYMENT RECEIPT" placeholder="e.g. TAX INVOICE / RECEIPT"></div><div class="field full"><label>ബിസിനസ് ലോഗോ അപ്‌ലോഡ്</label><input id="logoFile" type="file" accept="image/*"></div><div class="field full sound-setting"><label for="keySoundToggle">കാൽക്കുലേറ്റർ ബട്ടൺ ശബ്ദം</label><label class="sound-switch"><input type="checkbox" id="keySoundToggle" checked><span>ശബ്ദം ഓൺ / ഓഫ്</span></label><label for="keySoundStyle" style="display:block;margin-top:10px;color:#d9c28e;font-weight:800">ശബ്ദത്തിന്റെ തരം</label><select id="keySoundStyle" style="width:100%;margin-top:6px;padding:9px;border:1px solid #574624;border-radius:7px;background:#111;color:#f7f4ec"><option value="double">Soft Double Tap</option><option value="click">Classic Click</option><option value="beep">Digital Beep</option><option value="silent">Silent</option></select><small class="sound-note">ശബ്ദം ON/OFF ചെയ്യാനും ഇഷ്ടമുള്ള ശബ്ദം തിരഞ്ഞെടുക്കാനും കഴിയും.</small></div><div class="field"><label>Payment ID / UPI</label><input id="paymentId" placeholder="Your UPI / bank details"></div><div class="field"><label>Contact Number</label><input id="contactNo" placeholder="Your contact number"></div></div><div class="actions"><button class="btn" id="applySettings">APPLY DETAILS</button><button class="btn gray" id="exportData">BACKUP DATA</button><label class="btn gray" for="importData" style="cursor:pointer">RESTORE BACKUP</label><input id="importData" class="hide" type="file" accept="application/json"></div><p class="hint">കണക്കുകളും സേവ് ചെയ്ത നോട്ടുകളും ഈ ബ്രൗസറിലെ local storage-ൽ സൂക്ഷിക്കും. Browser data clear ചെയ്താൽ നഷ്ടപ്പെടാം; Backup Data ഉപയോഗിച്ച് JSON backup എടുക്കുക.</p></div></section>
 </section></main><div class="toast" id="toast"></div>
 <script>
@@ -603,7 +629,7 @@ function total(){return rows.reduce((s,r)=>s+(Number(r.amount)||0),0)}function u
 function billFromCalc(){const n=Number(current)||0;rows=[{desc:'Calculator total',amount:String(n)}];renderRows();$('billPanel').scrollIntoView({behavior:'smooth',block:'start'})}
 function saveRecord(){const t=total();const rec={id:Date.now(),name:$('customer').value.trim()||'Quick Note',date:$('billDate').value||new Date().toISOString().slice(0,10),total:t,currency:$('currency').value,rows:rows.map(x=>({...x})),mobile:$('mobile').value};records.unshift(rec);persist();renderHistory();toast('Saved successfully')}
 function persist(){localStorage.setItem('digiCalcProV3',JSON.stringify(records))}
-function renderHistory(){const h=$('history');$('noteCount').textContent=records.length;if(!records.length){h.innerHTML='<div class="empty">No saved notes yet. Press M or SAVE BILL.</div>';return}h.innerHTML='';records.forEach((r,i)=>{const d=document.createElement('div');d.className='note-card';d.style.backgroundColor=r.color||noteColors[i%noteColors.length];const info=document.createElement('div');info.className='note-info';const title=document.createElement('b');title.textContent=r.name||'Saved Note';const sub=document.createElement('small');sub.textContent=(r.date||'')+' · '+((r.rows&&r.rows.length)||0)+' items';info.append(title,sub);const amt=document.createElement('strong');amt.textContent=money(r.total)+' '+(r.currency||'');const load=document.createElement('button');load.className='btn gray small';load.textContent='OPEN';load.onclick=()=>loadRecord(i);d.append(info,amt,load);h.append(d)})}
+function renderHistory(){const h=$('history');$('noteCount').textContent=records.length>0?records.length:'';if(!records.length){h.innerHTML='<div class="empty">No saved notes yet. Press M or SAVE BILL.</div>';return}h.innerHTML='';records.forEach((r,i)=>{const d=document.createElement('div');d.className='note-card';d.style.backgroundColor=r.color||noteColors[i%noteColors.length];const info=document.createElement('div');info.className='note-info';const title=document.createElement('b');title.textContent=r.name||'Saved Note';const sub=document.createElement('small');sub.textContent=(r.date||'')+' · '+((r.rows&&r.rows.length)||0)+' items';info.append(title,sub);const amt=document.createElement('strong');amt.textContent=money(r.total)+' '+(r.currency||'');const load=document.createElement('button');load.className='btn gray small';load.textContent='OPEN';load.onclick=()=>loadRecord(i);d.append(info,amt,load);h.append(d)})}
 function loadRecord(i){const r=records[i];$('customer').value=r.name;$('billDate').value=r.date;$('currency').value=r.currency;$('mobile').value=r.mobile||'';rows=(r.rows||[]).map(x=>({...x}));if(!rows.length)rows=[{desc:'',amount:''}];renderRows();$('billPanel').scrollIntoView({behavior:'smooth'});toast('Bill loaded')}
 function billText(){const t=total();return `${$('receiptHeading').value||$('businessName').value}\n${$('receiptSubtitleInput').value||'PAYMENT RECEIPT'}\nDate: ${$('billDate').value}\nCustomer: ${$('customer').value||'-'}\n${rows.filter(r=>r.desc||r.amount).map((r,i)=>`${i+1}. ${r.desc||'Item'}: ${money(r.amount)}`).join('\n')}\nGRAND TOTAL: ${money(t)} ${$('currency').value}\n${words(t)} ${$('currency').value} ONLY\n${$('paymentId').value?`Payment: ${$('paymentId').value}`:''}\n${$('contactNo').value?`Contact: ${$('contactNo').value}`:''}`}
 function share(){const text=encodeURIComponent(billText());const phone=$('mobile').value.replace(/\D/g,'');window.open('https://wa.me/'+phone+'?text='+text,'_blank')}
@@ -643,15 +669,15 @@ $('logoShape').addEventListener('change',()=>{
   if($('logoShape').value!=='circle')el.classList.add($('logoShape').value);
 });
 
-document.querySelector('.keys').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;playKeySound();if(b.dataset.num!==undefined)inputNum(b.dataset.num);else if(b.dataset.op)op(b.dataset.op);else switch(b.dataset.action){case'clear':clear();break;case'del':del();break;case'equals':calculate();break;case'memory':memory=Number(current)||0;records.unshift({id:Date.now(),name:'CALCULATION NOTE',date:new Date().toLocaleDateString('en-GB'),total:memory,currency:$('currency').value,rows:[{desc:expression||'Saved amount',amount:String(memory)}],mobile:'',color:noteColors[records.length%noteColors.length]});persist();renderHistory();toast('📌 Saved to Sticky Notes');if(window.innerWidth<=800)setTimeout(()=>$('history').scrollIntoView({behavior:'smooth',block:'start'}),250);break;case'undo':undo();break;case'redo':redo();break;case'bill':document.querySelector('.app').classList.add('bill-open');$('billPanel').scrollIntoView({behavior:'smooth',block:'start'});break;case'notes':$('history').scrollIntoView({behavior:'smooth'});break}});
+document.querySelector('.keys').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;playKeySound();if(b.dataset.num!==undefined)inputNum(b.dataset.num);else if(b.dataset.op)op(b.dataset.op);else switch(b.dataset.action){case'clear':clear();break;case'del':del();break;case'equals':calculate();break;case'memory':memory=Number(current)||0;records.unshift({id:Date.now(),name:'CALCULATION NOTE',date:new Date().toLocaleDateString('en-GB'),total:memory,currency:$('currency').value,rows:[{desc:expression||'Saved amount',amount:String(memory)}],mobile:'',color:noteColors[records.length%noteColors.length]});persist();renderHistory();toast('📌 Saved to Sticky Notes');if(window.innerWidth<=800)setTimeout(()=>{const np=$('notesPanel');if(np)np.scrollIntoView({behavior:'auto',block:'start'})},120);break;case'undo':undo();break;case'redo':redo();break;case'bill':document.querySelector('.app').classList.add('bill-open');$('billPanel').scrollIntoView({behavior:'smooth',block:'start'});break;case'notes':document.querySelector('.app').classList.add('bill-open');setTimeout(()=>{const np=$('notesPanel');if(np)np.scrollIntoView({behavior:'auto',block:'start'})},60);break}});
 document.addEventListener('keydown',e=>{if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))return;if(/^[0-9]$/.test(e.key))inputNum(e.key);else if(e.key==='.')inputNum('.');else if(['+','-','*','/'].includes(e.key))op(e.key);else if(e.key==='Enter'||e.key==='=')calculate();else if(e.key==='Backspace')del();else if(e.key==='Escape')clear();else if(e.key==='ArrowLeft')undo();else if(e.key==='ArrowRight')redo()});
 $('addRow').onclick=()=>addRow();$('useCalc').onclick=billFromCalc;$('saveBill').onclick=saveRecord;$('shareBill').onclick=share;$('printBill').onclick=()=>window.print();$('clearBill').onclick=()=>{if(confirm('Clear current bill?')){$('customer').value='';$('mobile').value='';rows=[{desc:'',amount:''}];renderRows()}};$('clearHistory').onclick=()=>{if(confirm('Delete all saved records?')){records=[];persist();renderHistory();toast('History cleared')}};$('applySettings').onclick=setSettings;$('exportData').onclick=exportData;$('currency').onchange=updateTotal;
 $('billDate').value=new Date().toISOString().slice(0,10);$('currency').value='INR';renderRows();renderHistory();setSettings();live();
 })();
 </script><script>
 (function(){
-  const CALC_W = 388;
-  const CALC_H = 665;
+  const CALC_W = 392;
+  const CALC_H = 720;
   const EXPANDED_W = 948;
 
   function isStandaloneApp() {
@@ -692,8 +718,8 @@ $('billDate').value=new Date().toISOString().slice(0,10);$('currency').value='IN
       notesBtn.addEventListener('click', () => {
         if (appEl) appEl.classList.add('bill-open');
         resizeAppWindow(EXPANDED_W, CALC_H);
-        const histEl = document.getElementById('history');
-        if (histEl) setTimeout(() => histEl.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+        const npEl = document.getElementById('notesPanel');
+        if (npEl) setTimeout(() => npEl.scrollIntoView({ behavior: 'auto', block: 'start' }), 80);
       });
     }
 

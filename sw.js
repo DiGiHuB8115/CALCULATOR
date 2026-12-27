@@ -1,4 +1,4 @@
-const CACHE = 'digi-calculator-pro-v19';
+const CACHE = 'digi-calculator-pro-v24';
 const FILES = [
   './',
   './index.html',
