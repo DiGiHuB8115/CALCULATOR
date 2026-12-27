@@ -1422,6 +1422,14 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     }
   }
 
+  
+  document.addEventListener('pointerdown', () => {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) { const c = new AC(); if (c.state === 'suspended') c.resume(); }
+    } catch(e){}
+  }, { once: true });
+
   function playReminderSound() {
     try {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1478,13 +1486,27 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     } catch (e) {}
   }
 
+  function parseLocalDateTime(str){
+    if (!str) return NaN;
+    const m = String(str).match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+    if (m) return new Date(Number(m[1]), Number(m[2])-1, Number(m[3]), Number(m[4]), Number(m[5]), 0, 0).getTime();
+    return new Date(str).getTime();
+  }
+
+  function toLocalDateTimeStr(ms){
+    const d = new Date(ms);
+    const pad = n => String(n).padStart(2, '0');
+    return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
   function checkDueReminders(){
     const recs = loadRecs();
     const now = Date.now();
     let changed = false;
     recs.forEach(r => {
       if (!r.reminder || !r.reminder.datetime) return;
-      const targetMs = new Date(r.reminder.datetime).getTime();
+      const targetMs = parseLocalDateTime(r.reminder.datetime);
+      if (isNaN(targetMs)) return;
       const leadMs = (Number(r.reminder.leadMin) || 0) * 60000;
       const fireAt = targetMs - leadMs;
       if (now >= fireAt && !r.reminder.fired) {
@@ -1501,12 +1523,11 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
           'weekly': 7*86400000
         };
         if (intervalMap[r.reminder.repeat]) {
-          const nextDate = new Date(Math.max(now, targetMs) + intervalMap[r.reminder.repeat]);
-          r.reminder.datetime = new Date(nextDate.getTime() - nextDate.getTimezoneOffset()*60000).toISOString().slice(0,16);
+          r.reminder.datetime = toLocalDateTimeStr(Math.max(now, targetMs) + intervalMap[r.reminder.repeat]);
           r.reminder.fired = false;
         } else if (r.reminder.repeat === 'monthly') {
           const d = new Date(targetMs); d.setMonth(d.getMonth() + 1);
-          r.reminder.datetime = new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,16);
+          r.reminder.datetime = toLocalDateTimeStr(d.getTime());
           r.reminder.fired = false;
         } else {
           r.reminder.fired = true;
@@ -1561,7 +1582,8 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 
   window.addEventListener('DOMContentLoaded', () => {
     updateTopBell();
-    setInterval(checkDueReminders, 20000);
+    setTimeout(checkDueReminders, 1500);
+    setInterval(checkDueReminders, 5000);
     if ($('topReminderBell')) $('topReminderBell').addEventListener('click', openRemindersList);
     if ($('remCloseBtn')) $('remCloseBtn').addEventListener('click', () => { $('reminderModal').style.display = 'none'; });
     if ($('remListCloseBtn')) $('remListCloseBtn').addEventListener('click', () => { $('remListModal').style.display = 'none'; });
@@ -1582,7 +1604,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
         updateTopBell();
         $('reminderModal').style.display = 'none';
         if (typeof renderHistory === 'function') renderHistory();
-        location.reload();
+        setTimeout(checkDueReminders, 800);
       });
     }
     if ($('remEditNoteBtn')) {
