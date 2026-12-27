@@ -1462,25 +1462,16 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       vibrate: [300, 150, 300, 150, 300],
       requireInteraction: true,
       renotify: true,
-      tag: 'digi-calc-reminder-' + Date.now()
+      tag: 'digi-calc-reminder'
     };
-    let shown = false;
-    if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
-      navigator.serviceWorker.getRegistration('./').then(reg => {
-        if (reg && reg.showNotification) {
-          reg.showNotification(title, opts).catch(() => {
-            try { new Notification(title, opts); } catch(e){}
-          });
-        } else {
-          try { new Notification(title, opts); } catch(e){}
-        }
-      }).catch(() => {
-        try { new Notification(title, opts); } catch(e){}
-      });
-      shown = true;
-    }
-    if (!shown) {
-      try { new Notification(title, opts); } catch(e){}
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.ready
+        .then(reg => reg.showNotification(title, opts))
+        .catch(() => {
+          navigator.serviceWorker.register('./sw.js', { scope: './' })
+            .then(reg => reg.showNotification(title, opts))
+            .catch(() => {});
+        });
     }
   }
 
