@@ -1367,8 +1367,10 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
         </select>
       </div>
     </div>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">
+    <div id="remPermStatus" style="margin-top:10px;font-size:11.5px;color:#9ae8c9;text-align:center;min-height:16px"></div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
       <button type="button" id="remSaveBtn" class="btn gold" style="flex:1 1 140px">🔔 SAVE REMINDER</button>
+      <button type="button" id="remTestNotifBtn" class="btn green" style="flex:1 1 140px">🧪 ALLOW &amp; TEST</button>
       <button type="button" id="remEditNoteBtn" class="btn gray" style="flex:1 1 100px">✏️ EDIT NOTE</button>
       <button type="button" id="remDeleteBtn" class="btn red" style="display:none">REMOVE</button>
     </div>
@@ -1451,25 +1453,40 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     } catch (e) {}
   }
 
+  function showMobileNotification(title, body){
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    const opts = {
+      body,
+      icon: './icons/icon-192.png',
+      badge: './icons/icon-192.png',
+      vibrate: [300, 150, 300, 150, 300],
+      requireInteraction: true,
+      renotify: true,
+      tag: 'digi-calc-reminder-' + Date.now()
+    };
+    let shown = false;
+    if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+      navigator.serviceWorker.getRegistration('./').then(reg => {
+        if (reg && reg.showNotification) {
+          reg.showNotification(title, opts).catch(() => {
+            try { new Notification(title, opts); } catch(e){}
+          });
+        } else {
+          try { new Notification(title, opts); } catch(e){}
+        }
+      }).catch(() => {
+        try { new Notification(title, opts); } catch(e){}
+      });
+      shown = true;
+    }
+    if (!shown) {
+      try { new Notification(title, opts); } catch(e){}
+    }
+  }
+
   function triggerNotification(title, body){
     playReminderSound();
-    if ('serviceWorker' in navigator && 'Notification' in window && Notification.permission === 'granted') {
-      navigator.serviceWorker.ready.then(reg => {
-        reg.showNotification(title, {
-          body,
-          icon: './icons/icon-192.png',
-          badge: './icons/icon-192.png',
-          vibrate: [300, 150, 300, 150, 300],
-          requireInteraction: true,
-          renotify: true,
-          tag: 'digi-calc-reminder'
-        });
-      }).catch(() => {
-        new Notification(title, { body, icon: './icons/icon-192.png' });
-      });
-    } else if ('Notification' in window && Notification.permission === 'granted') {
-      new Notification(title, { body, icon: './icons/icon-192.png' });
-    }
+    showMobileNotification(title, body);
     try {
       const pop = document.getElementById('remListModal');
       if (pop) {
@@ -1545,13 +1562,13 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     activeNoteIdx = idx;
     const modal = $('reminderModal');
     if ($('remNoteTitle')) { const dList = Array.isArray(r.rows) && r.rows.length ? r.rows.map(x => (x.desc||'Item') + ': ' + (x.amount||0)).join('  |  ') : ''; $('remNoteTitle').innerHTML = '<div>' + (r.name || 'Saved Note') + ' — ' + (r.total || 0) + ' ' + (r.currency || 'INR') + '</div>' + (dList ? '<div style="font-size:12.5px;color:#cbd5e1;margin-top:4px;font-weight:600">' + dList + '</div>' : ''); }
-    const nowPlus = new Date(Date.now() + 3600000);
-    const localIso = new Date(nowPlus.getTime() - nowPlus.getTimezoneOffset()*60000).toISOString().slice(0,16);
+    const localIso = toLocalDateTimeStr(Date.now() + 60000); // exact local mobile time + 1 min
     if ($('remDateTime')) $('remDateTime').value = (r.reminder && r.reminder.datetime) ? r.reminder.datetime : localIso;
     if ($('remLeadMin')) $('remLeadMin').value = (r.reminder && r.reminder.leadMin !== undefined) ? String(r.reminder.leadMin) : '0';
     if ($('remRepeat')) $('remRepeat').value = (r.reminder && r.reminder.repeat) ? r.reminder.repeat : 'none';
     if ($('remDeleteBtn')) $('remDeleteBtn').style.display = (r.reminder && r.reminder.datetime) ? 'inline-block' : 'none';
     if (modal) modal.style.display = 'flex';
+    if (typeof updatePermLabel === 'function') updatePermLabel();
   };
 
   function openRemindersList(){
@@ -1587,6 +1604,39 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     if ($('topReminderBell')) $('topReminderBell').addEventListener('click', openRemindersList);
     if ($('remCloseBtn')) $('remCloseBtn').addEventListener('click', () => { $('reminderModal').style.display = 'none'; });
     if ($('remListCloseBtn')) $('remListCloseBtn').addEventListener('click', () => { $('remListModal').style.display = 'none'; });
+    function updatePermLabel(){
+      const el = $('remPermStatus');
+      if (!el) return;
+      if (!('Notification' in window)) {
+        el.textContent = '⚠️ ഈ ബ്രൗസറിൽ Notification പിന്തുണയില്ല';
+      } else if (Notification.permission === 'granted') {
+        el.textContent = '✅ Notification ON (Mobile Time: ' + new Date().toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'}) + ')';
+      } else if (Notification.permission === 'denied') {
+        el.textContent = '⛔ Notification Blocked — Chrome Site Settings → Notifications → Allow ചെയ്യുക';
+      } else {
+        el.textContent = 'ℹ️ TEST അമർത്തി Notification Allow ചെയ്യുക';
+      }
+    }
+    if ($('remTestNotifBtn')) {
+      $('remTestNotifBtn').addEventListener('click', async () => {
+        if (!('Notification' in window)) {
+          alert('ഈ ബ്രൗസറിൽ Notification പിന്തുണയില്ല.');
+          return;
+        }
+        try {
+          if (Notification.permission === 'default') {
+            await Notification.requestPermission();
+          }
+        } catch (e) {}
+        updatePermLabel();
+        if (Notification.permission === 'granted') {
+          const nowStr = new Date().toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+          triggerNotification('DIGI CALCULATOR PRO', 'ടെസ്റ്റ് നോട്ടിഫിക്കേഷൻ OK! സമയം: ' + nowStr);
+        } else if (Notification.permission === 'denied') {
+          alert('Chrome Settings → Site settings → Notifications → digihub8115.github.io → Allow കൊടുക്കുക.');
+        }
+      });
+    }
     if ($('remSaveBtn')) {
       $('remSaveBtn').addEventListener('click', () => {
         requestNotifPermission();
