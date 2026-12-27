@@ -28,6 +28,10 @@ html,body{margin:0;padding:0;min-height:100vh;font-family:Inter,system-ui,Arial,
 ::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
 html,body{scrollbar-width:none!important;-ms-overflow-style:none!important;overflow-x:hidden!important}
 
+
+/* Clean exact snap-to-top alignment for Bill, Preview, and Notes */
+#billPanel,#printPreviewCard,#notesPanel{scroll-margin-top:8px}
+
 /* App Layout: Zero outer grey margin — pure Calculator-only compact window on launch, side-by-side when PRINT/BILL or NOTES opens */
 .app{width:100%;max-width:388px;margin:0 auto;padding:0;display:grid;grid-template-columns:1fr;gap:12px;align-items:start;justify-items:center;background:transparent;transition:max-width .2s ease}
 .app.bill-open{max-width:948px;grid-template-columns:388px minmax(340px,1fr);justify-items:stretch;padding:6px}
@@ -425,7 +429,7 @@ td input[inputmode="decimal"]{
 @media(max-width:800px){
   html,body{width:100%;height:100%;height:100dvh;min-height:0;overflow:hidden}
   .app{display:block;padding:0;margin:0;width:100%;max-width:none;height:100dvh;overflow:hidden}
-  .calc{position:relative;top:auto;width:100%;max-width:none;height:100dvh;min-height:0;margin:0;border-radius:0;border:none;padding:max(8px,env(safe-area-inset-top)) 7px max(8px,env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:space-between;gap:6px;overflow:hidden}
+  .calc{position:relative;top:auto;width:100%;max-width:none;height:100dvh;min-height:0;margin:0;border-radius:18px;border:5px solid #cfd5db;box-shadow:inset 0 0 0 2px #f8fbff,inset 0 0 0 4px #89939d,inset 0 0 14px #53617144;padding:max(12px,env(safe-area-inset-top)) 8px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:space-between;gap:6px;overflow:hidden}
   .top{margin-bottom:2px;gap:7px;flex-shrink:0}
   .top-brand-logo{width:38px;height:38px;min-width:38px;flex-basis:38px}
   .solar{height:36px;flex-basis:22%;width:22%;min-width:42px}
@@ -488,13 +492,92 @@ td input[inputmode="decimal"]{
   #receipt .total{background:#fff!important;border:none!important;border-top:1.5px solid #222!important;border-radius:0!important;padding:10px 0 4px!important}
   .logo-shape{display:none!important}
 }
+
+@keyframes bellSwing {
+  0%, 100% { transform: rotate(0deg); }
+  15% { transform: rotate(18deg); }
+  30% { transform: rotate(-16deg); }
+  45% { transform: rotate(12deg); }
+  60% { transform: rotate(-10deg); }
+  75% { transform: rotate(5deg); }
+}
+.bell-ring-ico {
+  font-size: 22px;
+  display: inline-block;
+  transform-origin: 50% 0%;
+  filter: drop-shadow(0 2px 2px rgba(0,0,0,0.45));
+}
+.bell-ringing .bell-ring-ico {
+  animation: bellSwing 1.1s ease-in-out infinite;
+}
+.top-bell-badge {
+  position: absolute;
+  top: -2px;
+  right: 0;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #fff;
+  font: 900 9px/15px Inter, Arial, sans-serif;
+  text-align: center;
+  border: 1px solid #fff;
+}
+.top-bell-badge:empty { display: none; }
+.note-card { position: relative; user-select: none; -webkit-user-select: none; }
+.note-card-actions {
+  display: none;
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 5;
+  background: rgba(15,23,42,0.92);
+  border: 1.5px solid #d6b56e;
+  border-radius: 10px;
+  padding: 4px 6px;
+  gap: 8px;
+  align-items: center;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.55);
+}
+.note-card.show-actions .note-card-actions { display: flex; }
+.note-act-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+  padding: 4px 6px;
+  border-radius: 6px;
+}
+.note-act-del {
+  color: #ff4d57;
+  font-weight: 900;
+  text-shadow: 0 1px 0 #7f1d1d, 0 2px 4px rgba(0,0,0,0.7);
+}
+.note-act-bell {
+  color: #facc15;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.6));
+}
+.note-rem-chip {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 10px;
+  font-weight: 800;
+  color: #1e293b;
+  background: rgba(255,255,255,0.65);
+  border: 1px solid rgba(0,0,0,0.18);
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+
 </style>
 <link rel="icon" type="image/png" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 </head>
 <body><main class="app">
 <section class="calc" aria-label="Digi Calculator">
- <div class="top"><div class="top-brand-logo" id="topLogoHold" aria-label="Business logo"><span id="topLogoPlaceholder">D</span><img id="topLogoPreview" class="hide" alt="Business logo"></div><div class="top-brand-copy"><div class="brand-text" id="brandGlowToggle" role="button" tabindex="0" aria-label="ബ്രാൻഡ് ലൈറ്റ് ഓൺ അല്ലെങ്കിൽ ഓഫ്">DIGI CALCULATOR PRO</div><div class="brand-subtext">PREMIUM EDITION</div></div><div class="solar" id="solarHideBtn" title="Double-click header to drag window"></div></div>
+ <div class="top"><div class="top-brand-logo" id="topLogoHold" aria-label="Business logo"><span id="topLogoPlaceholder">D</span><img id="topLogoPreview" class="hide" alt="Business logo"></div><div class="top-brand-copy"><div class="brand-text" id="brandGlowToggle" role="button" tabindex="0" aria-label="ബ്രാൻഡ് ലൈറ്റ് ഓൺ അല്ലെങ്കിൽ ഓഫ്">DIGI CALCULATOR PRO</div><div class="brand-subtext">PREMIUM EDITION</div></div><button type="button" id="topReminderBell" aria-label="Reminders" title="Reminders" style="position:relative;background:transparent;border:none;padding:2px 4px;cursor:pointer;display:none;align-items:center;justify-content:center;flex-shrink:0"><span class="bell-ring-ico">🔔</span><span id="topBellBadge" class="top-bell-badge"></span></button><div class="solar" id="solarHideBtn" title="Double-click header to drag window"></div></div>
  <div class="lcdframe"><div class="lcd"><div class="expr" id="expr">&nbsp;</div><div class="display" id="display">0</div></div></div>
  <div class="words" id="liveWords">ZERO</div>
  <div class="keys">
@@ -520,12 +603,19 @@ td input[inputmode="decimal"]{
   <div class="actions no-print"><button class="btn green" id="saveBill">SAVE BILL</button><button class="btn" id="shareBill">WHATSAPP SHARE</button><button class="btn gray" id="printBill">PRINT / SAVE PDF</button><button class="btn red" id="clearBill">CLEAR BILL</button></div>
   <div class="hint">PDF സേവ് ചെയ്യാൻ Print അമർത്തി Android/Chrome-ൽ “Save as PDF” തിരഞ്ഞെടുക്കുക. WhatsApp share message opens with the bill summary.</div>
   <div id="printPreviewCard" style="margin-top:14px;background:#fff;color:#111;border-radius:10px;padding:14px;box-shadow:0 8px 22px rgba(0,0,0,0.45);border:1px solid #d6b56e">
-    <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1.5px solid #222;padding-bottom:6px;margin-bottom:8px">
-      <div>
-        <div id="ppBusiness" style="font:900 15px Georgia,serif;color:#111">DIGI CALCULATOR PREMIUM</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1.5px solid #222;padding-bottom:6px;margin-bottom:8px">
+      <div style="flex:1;min-width:0">
+        <div id="ppBusiness" style="font:900 14.5px Georgia,serif;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">DIGI CALCULATOR PREMIUM</div>
         <div id="ppMeta" style="font-size:10px;color:#444"></div>
       </div>
-      <div style="font-size:10px;font-weight:800;color:#76531e;letter-spacing:.6px">PRINT VIEW</div>
+      <button type="button" id="ppUpToDetailsBtn" class="no-print" aria-label="Go to Bill Details" title="Go to Bill Details" style="background:transparent;border:none;padding:4px 8px;cursor:pointer;display:grid;place-items:center;flex-shrink:0">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#1d3047" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 1px 1px rgba(0,0,0,0.22))"><circle cx="12" cy="12" r="10"/><path d="M16 12l-4-4-4 4"/><path d="M12 16V8"/></svg>
+      </button>
+      <div style="display:flex;align-items:center;gap:5px;flex-shrink:0">
+        <button type="button" id="ppPrevBtn" class="no-print" style="background:#e8dfc8;border:1px solid #8e6c2d;color:#211707;border-radius:5px;padding:2px 7px;font-size:11px;font-weight:900;cursor:pointer" title="Previous saved bill">◀</button>
+        <span id="ppIndexLabel" style="font-size:9.5px;font-weight:800;color:#76531e;letter-spacing:.4px">LIVE</span>
+        <button type="button" id="ppNextBtn" class="no-print" style="background:#e8dfc8;border:1px solid #8e6c2d;color:#211707;border-radius:5px;padding:2px 7px;font-size:11px;font-weight:900;cursor:pointer" title="Next saved bill">▶</button>
+      </div>
     </div>
     <div id="ppItems" style="font-family:ui-monospace,Consolas,monospace;font-size:12.5px;line-height:1.65;color:#111"></div>
     <div style="border-top:1.5px solid #222;margin-top:8px;padding-top:6px;display:flex;justify-content:space-between;font-weight:900;font-size:14px;color:#111">
@@ -539,7 +629,7 @@ td input[inputmode="decimal"]{
     </div>
   </div>
  </div></section>
- <section class="panel" id="notesPanel"><div class="panelhead"><h2>📌 SAVED NOTES & BILL HISTORY</h2><button class="btn red small" id="clearHistory">CLEAR ALL</button></div><div class="panelbody"><div class="history" id="history"><div class="empty">No saved records yet. Press M or SAVE BILL.</div></div></div></section>
+ <section class="panel" id="notesPanel"><div class="panelhead"><h2>📌 SAVED NOTES & BILL HISTORY</h2><div style="display:flex;align-items:center;gap:8px;flex-shrink:0"><button class="btn red small" id="clearHistory">CLEAR ALL</button><button type="button" class="row-del-x" id="closeNotesPanelBtn" title="Close Notes & Return to Calculator" style="font-size:26px;line-height:1;padding:0 4px">✕</button></div></div><div class="panelbody"><div class="history" id="history"><div class="empty">No saved records yet. Press M or SAVE BILL.</div></div></div></section>
  <section class="panel"><div class="panelhead"><h2>⚙️ BUSINESS SETTINGS</h2></div><div class="panelbody"><div class="formgrid"><div class="field full"><label>Business / Shop Name</label><input id="businessName" value="DIGI CALCULATOR PREMIUM"></div><div class="field full"><label>Receipt Heading</label><input id="receiptHeading" value="DIGI CALCULATOR PREMIUM" placeholder="e.g. DigiApp Calculator Pro"></div><div class="field full"><label>Receipt Subtitle</label><input id="receiptSubtitleInput" value="PAYMENT RECEIPT" placeholder="e.g. TAX INVOICE / RECEIPT"></div><div class="field full"><label>ബിസിനസ് ലോഗോ അപ്‌ലോഡ്</label><input id="logoFile" type="file" accept="image/*"></div><div class="field full sound-setting"><label for="keySoundToggle">കാൽക്കുലേറ്റർ ബട്ടൺ ശബ്ദം</label><label class="sound-switch"><input type="checkbox" id="keySoundToggle" checked><span>ശബ്ദം ഓൺ / ഓഫ്</span></label><label for="keySoundStyle" style="display:block;margin-top:10px;color:#d9c28e;font-weight:800">ശബ്ദത്തിന്റെ തരം</label><select id="keySoundStyle" style="width:100%;margin-top:6px;padding:9px;border:1px solid #574624;border-radius:7px;background:#111;color:#f7f4ec"><option value="double">Soft Double Tap</option><option value="click">Classic Click</option><option value="beep">Digital Beep</option><option value="silent">Silent</option></select><small class="sound-note">ശബ്ദം ON/OFF ചെയ്യാനും ഇഷ്ടമുള്ള ശബ്ദം തിരഞ്ഞെടുക്കാനും കഴിയും.</small></div><div class="field"><label>Payment ID / UPI</label><input id="paymentId" placeholder="Your UPI / bank details"></div><div class="field"><label>Contact Number</label><input id="contactNo" placeholder="Your contact number"></div></div><div class="actions"><button class="btn" id="applySettings">APPLY DETAILS</button><button class="btn gray" id="exportData">BACKUP DATA</button><label class="btn gray" for="importData" style="cursor:pointer">RESTORE BACKUP</label><input id="importData" class="hide" type="file" accept="application/json"></div><p class="hint">കണക്കുകളും സേവ് ചെയ്ത നോട്ടുകളും ഈ ബ്രൗസറിലെ local storage-ൽ സൂക്ഷിക്കും. Browser data clear ചെയ്താൽ നഷ്ടപ്പെടാം; Backup Data ഉപയോഗിച്ച് JSON backup എടുക്കുക.</p></div></section>
 </section></main><div class="toast" id="toast"></div>
 <script>
@@ -619,7 +709,7 @@ function inputNum(v){if(stepIndex!==-1)stepIndex=-1;if(waiting){if(operator===nu
 function op(v){finishCalcReceipt();const n=Number(current);if(operator&&!waiting){tapeTokens.push(fmt(n),symbol(v));calculate(false);operator=v;waiting=true;expression=tapeTokens.join(' ');snapshot();live();return}if(operator&&waiting){if(tapeTokens.length)tapeTokens[tapeTokens.length-1]=symbol(v);else tapeTokens=[fmt(first),symbol(v)];operator=v;expression=tapeTokens.join(' ');snapshot();live();return}first=n;operator=v;waiting=true;if(!tapeTokens.length)tapeTokens=[fmt(first),symbol(v)];else tapeTokens.push(symbol(v));expression=tapeTokens.join(' ');calcReceiptActive=false;snapshot();live()}
 function symbol(v){return ({'+':'+','-':'−','*':'×','/':'÷'})[v]||v}
 function calculate(final=true){if(operator===null){if(final)finishCalcReceipt();return}finishCalcReceipt();const a=Number(first),b=Number(current);let r=operator==='+'?a+b:operator==='-'?a-b:operator==='*'?a*b:b===0?NaN:a/b;if(!isFinite(r)){current='0';toast('Cannot divide by zero');operator=null;first=null;tapeTokens=[];expression='Error';live();return}if(final){if(!tapeTokens.length)tapeTokens=[fmt(a),symbol(operator)];tapeTokens.push(fmt(b),'=');expression=tapeTokens.join(' ')}current=String(Number(r.toFixed(8)));first=r;if(final){operator=null;waiting=true;calcReceiptActive=false;snapshot();live()}}
-function clear(){current='0';first=null;operator=null;waiting=false;expression='';tapeTokens=[];calcReceiptActive=false;snapshot();live()}
+function clear(){current='0';first=null;operator=null;waiting=false;expression='';tapeTokens=[];rows=[{desc:'',amount:''}];calcReceiptRow=0;calcReceiptActive=true;renderRows();snapshot();live()}
 function del(){if(waiting){current='0';waiting=false}else current=current.length>1?current.slice(0,-1):'0';if(calcReceiptActive)syncCalcReceipt();live()}
 function undo(){if(steps.length<2){toast('No previous step');return}if(stepIndex===-1)stepIndex=steps.length-2;else stepIndex=Math.max(0,stepIndex-1);const s=steps[stepIndex];current=s.current;first=s.first;operator=s.operator;waiting=s.waiting;expression=s.expression;tapeTokens=[...(s.tapeTokens||[])];live();toast('Previous step')}
 function redo(){if(stepIndex===-1||stepIndex>=steps.length-1){toast('Latest step');return}stepIndex++;const s=steps[stepIndex];current=s.current;first=s.first;operator=s.operator;waiting=s.waiting;expression=s.expression;tapeTokens=[...(s.tapeTokens||[])];live()}
@@ -629,13 +719,27 @@ function total(){return rows.reduce((s,r)=>s+(Number(r.amount)||0),0)}function u
 function billFromCalc(){const n=Number(current)||0;rows=[{desc:'Calculator total',amount:String(n)}];renderRows();$('billPanel').scrollIntoView({behavior:'smooth',block:'start'})}
 function saveRecord(){const t=total();const rec={id:Date.now(),name:$('customer').value.trim()||'Quick Note',date:$('billDate').value||new Date().toISOString().slice(0,10),total:t,currency:$('currency').value,rows:rows.map(x=>({...x})),mobile:$('mobile').value};records.unshift(rec);persist();renderHistory();toast('Saved successfully')}
 function persist(){localStorage.setItem('digiCalcProV3',JSON.stringify(records))}
-function renderHistory(){const h=$('history');$('noteCount').textContent=records.length>0?records.length:'';if(!records.length){h.innerHTML='<div class="empty">No saved notes yet. Press M or SAVE BILL.</div>';return}h.innerHTML='';records.forEach((r,i)=>{const d=document.createElement('div');d.className='note-card';d.style.backgroundColor=r.color||noteColors[i%noteColors.length];const info=document.createElement('div');info.className='note-info';const title=document.createElement('b');title.textContent=r.name||'Saved Note';const sub=document.createElement('small');sub.textContent=(r.date||'')+' · '+((r.rows&&r.rows.length)||0)+' items';info.append(title,sub);const amt=document.createElement('strong');amt.textContent=money(r.total)+' '+(r.currency||'');const load=document.createElement('button');load.className='btn gray small';load.textContent='OPEN';load.onclick=()=>loadRecord(i);d.append(info,amt,load);h.append(d)})}
-function loadRecord(i){const r=records[i];$('customer').value=r.name;$('billDate').value=r.date;$('currency').value=r.currency;$('mobile').value=r.mobile||'';rows=(r.rows||[]).map(x=>({...x}));if(!rows.length)rows=[{desc:'',amount:''}];renderRows();$('billPanel').scrollIntoView({behavior:'smooth'});toast('Bill loaded')}
+function renderHistory(){const h=$('history');$('noteCount').textContent=records.length>0?records.length:'';if(!records.length){h.innerHTML='<div class="empty">No saved notes yet. Press M or SAVE BILL.</div>';return}h.innerHTML='';records.forEach((r,i)=>{const d=document.createElement('div');d.className='note-card';d.style.backgroundColor=r.color||noteColors[i%noteColors.length];const info=document.createElement('div');info.className='note-info';const title=document.createElement('b');title.textContent=r.name||'Saved Note';const sub=document.createElement('small');const exprDesc=(r.rows&&r.rows.length)?r.rows.map(x=>(x.desc||'Item')+(x.amount?' ('+x.amount+')':'')).join(', '):'';sub.textContent=(r.date||'')+(exprDesc?' · '+exprDesc:'');info.append(title,sub);const amt=document.createElement('strong');amt.textContent=money(r.total)+' '+(r.currency||'');if(r.reminder&&r.reminder.datetime){const rc=document.createElement('div');rc.className='note-rem-chip';rc.textContent='🔔 '+r.reminder.datetime.replace('T',' ')+(r.reminder.repeat&&r.reminder.repeat!=='none'?' · '+r.reminder.repeat:'');info.append(rc);}
+const actBar=document.createElement('div');actBar.className='note-card-actions';
+const delBtn=document.createElement('button');delBtn.type='button';delBtn.className='note-act-btn note-act-del';delBtn.title='Delete Note';delBtn.textContent='✕';
+delBtn.onclick=(ev)=>{ev.stopPropagation();if(confirm('ഈ നോട്ട് ഡിലീറ്റ് ചെയ്യണോ? (Delete this note?)')){records.splice(i,1);persist();renderHistory();if(window.updateTopBell)window.updateTopBell();toast('Deleted');}};
+const bellBtn=document.createElement('button');bellBtn.type='button';bellBtn.className='note-act-btn note-act-bell';bellBtn.title='Set Reminder';bellBtn.textContent='🔔';
+bellBtn.onclick=(ev)=>{ev.stopPropagation();d.classList.remove('show-actions');if(window.openReminderModal)window.openReminderModal(i);};
+actBar.append(delBtn,bellBtn);
+let pressTimer=null,didLongPress=false;
+const startPress=()=>{didLongPress=false;clearTimeout(pressTimer);pressTimer=setTimeout(()=>{didLongPress=true;document.querySelectorAll('.note-card.show-actions').forEach(el=>{if(el!==d)el.classList.remove('show-actions')});d.classList.add('show-actions');},550);};
+const cancelPress=()=>{clearTimeout(pressTimer);};
+d.addEventListener('pointerdown',startPress);
+['pointerup','pointerleave','pointercancel'].forEach(evName=>d.addEventListener(evName,cancelPress));
+d.addEventListener('contextmenu',ev=>{ev.preventDefault();d.classList.add('show-actions');});
+d.style.cursor='pointer';d.addEventListener('click',()=>{if(didLongPress){didLongPress=false;return;}if(d.classList.contains('show-actions')){d.classList.remove('show-actions');return;}loadRecord(i);if(window.showPreviewForNote)window.showPreviewForNote(i);});
+const load=document.createElement('button');load.className='btn gray small';load.textContent='OPEN';load.onclick=(ev)=>{ev.stopPropagation();loadRecord(i);if(window.showPreviewForNote)window.showPreviewForNote(i);};d.append(info,amt,load,actBar);h.append(d)})}
+function loadRecord(i){const r=records[i];$('customer').value=r.name;$('billDate').value=r.date;$('currency').value=r.currency;$('mobile').value=r.mobile||'';rows=(r.rows||[]).map(x=>({...x}));if(!rows.length)rows=[{desc:'',amount:''}];renderRows();setTimeout(()=>{const pp=$('printPreviewCard');if(pp)pp.scrollIntoView({behavior:'auto',block:'start'});},40);toast('Bill loaded')}
 function billText(){const t=total();return `${$('receiptHeading').value||$('businessName').value}\n${$('receiptSubtitleInput').value||'PAYMENT RECEIPT'}\nDate: ${$('billDate').value}\nCustomer: ${$('customer').value||'-'}\n${rows.filter(r=>r.desc||r.amount).map((r,i)=>`${i+1}. ${r.desc||'Item'}: ${money(r.amount)}`).join('\n')}\nGRAND TOTAL: ${money(t)} ${$('currency').value}\n${words(t)} ${$('currency').value} ONLY\n${$('paymentId').value?`Payment: ${$('paymentId').value}`:''}\n${$('contactNo').value?`Contact: ${$('contactNo').value}`:''}`}
 function share(){const text=encodeURIComponent(billText());const phone=$('mobile').value.replace(/\D/g,'');window.open('https://wa.me/'+phone+'?text='+text,'_blank')}
-function setSettings(){ $('paymentDetails').textContent=[$('paymentId').value,$('contactNo').value].filter(Boolean).join(' · ')||'No payment details added';$('receiptBusinessName').textContent=$('receiptHeading').value||$('businessName').value||'BUSINESS NAME';$('receiptSubtitle').textContent=$('receiptSubtitleInput').value||'PAYMENT RECEIPT';toast('Business details applied')}
+function setSettings(showMsg=true){ $('paymentDetails').textContent=[$('paymentId').value,$('contactNo').value].filter(Boolean).join(' · ')||'No payment details added';$('receiptBusinessName').textContent=$('receiptHeading').value||$('businessName').value||'BUSINESS NAME';$('receiptSubtitle').textContent=$('receiptSubtitleInput').value||'PAYMENT RECEIPT';if(showMsg)toast('Business details applied')}
 function exportData(){const blob=new Blob([JSON.stringify({records,settings:{businessName:$('businessName').value,receiptHeading:$('receiptHeading').value,receiptSubtitleInput:$('receiptSubtitleInput').value,paymentId:$('paymentId').value,contactNo:$('contactNo').value}},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='digi-calculator-backup.json';a.click();URL.revokeObjectURL(a.href)}
-$('importData').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data.records))throw Error();records=data.records;persist();renderHistory();if(data.settings){$('businessName').value=data.settings.businessName||'';$('receiptHeading').value=data.settings.receiptHeading||data.settings.businessName||'';$('receiptSubtitleInput').value=data.settings.receiptSubtitleInput||'PAYMENT RECEIPT';$('paymentId').value=data.settings.paymentId||'';$('contactNo').value=data.settings.contactNo||'';setSettings()}toast('Backup restored')}catch{toast('Invalid backup file')}e.target.value=''})
+$('importData').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data.records))throw Error();records=data.records;persist();renderHistory();if(data.settings){$('businessName').value=data.settings.businessName||'';$('receiptHeading').value=data.settings.receiptHeading||data.settings.businessName||'';$('receiptSubtitleInput').value=data.settings.receiptSubtitleInput||'PAYMENT RECEIPT';$('paymentId').value=data.settings.paymentId||'';$('contactNo').value=data.settings.contactNo||'';setSettings(false)}toast('Backup restored')}catch{toast('Invalid backup file')}e.target.value=''})
 
 const logoInput=$('logoFile');
 function showLogo(src,save=true){
@@ -679,8 +783,8 @@ $('logoShape').addEventListener('change',()=>{
 
 document.querySelector('.keys').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;playKeySound();if(b.dataset.num!==undefined)inputNum(b.dataset.num);else if(b.dataset.op)op(b.dataset.op);else switch(b.dataset.action){case'clear':clear();break;case'del':del();break;case'equals':calculate();break;case'memory':memory=Number(current)||0;records.unshift({id:Date.now(),name:'CALCULATION NOTE',date:new Date().toLocaleDateString('en-GB'),total:memory,currency:$('currency').value,rows:[{desc:expression||'Saved amount',amount:String(memory)}],mobile:'',color:noteColors[records.length%noteColors.length]});persist();renderHistory();toast('📌 Saved to Sticky Notes');if(window.innerWidth<=800)setTimeout(()=>{const np=$('notesPanel');if(np)np.scrollIntoView({behavior:'auto',block:'start'})},120);break;case'undo':undo();break;case'redo':redo();break;case'bill':document.querySelector('.app').classList.add('bill-open');$('billPanel').scrollIntoView({behavior:'smooth',block:'start'});break;case'notes':{const curVal=Number(current)||0;if(curVal!==0||expression){memory=curVal;records.unshift({id:Date.now(),name:'CALCULATION NOTE',date:new Date().toLocaleDateString('en-GB'),total:memory,currency:$('currency').value,rows:[{desc:expression||'Saved amount',amount:String(memory)}],mobile:'',color:noteColors[records.length%noteColors.length]});persist();renderHistory();toast('📌 Saved to Sticky Notes');}document.querySelector('.app').classList.add('bill-open');setTimeout(()=>{const np=$('notesPanel');if(np)np.scrollIntoView({behavior:'auto',block:'start'})},60);break;}}});
 document.addEventListener('keydown',e=>{if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))return;if(/^[0-9]$/.test(e.key))inputNum(e.key);else if(e.key==='.')inputNum('.');else if(['+','-','*','/'].includes(e.key))op(e.key);else if(e.key==='Enter'||e.key==='=')calculate();else if(e.key==='Backspace')del();else if(e.key==='Escape')clear();else if(e.key==='ArrowLeft')undo();else if(e.key==='ArrowRight')redo()});
-$('addRow').onclick=()=>addRow();$('useCalc').onclick=billFromCalc;$('saveBill').onclick=saveRecord;$('shareBill').onclick=share;$('printBill').onclick=()=>window.print();$('clearBill').onclick=()=>{if(confirm('Clear current bill?')){$('customer').value='';$('mobile').value='';rows=[{desc:'',amount:''}];renderRows()}};$('clearHistory').onclick=()=>{if(confirm('Delete all saved records?')){records=[];persist();renderHistory();toast('History cleared')}};$('applySettings').onclick=setSettings;$('exportData').onclick=exportData;$('currency').onchange=updateTotal;
-$('billDate').value=new Date().toISOString().slice(0,10);$('currency').value='INR';renderRows();renderHistory();setSettings();live();
+$('addRow').onclick=()=>addRow();$('useCalc').onclick=billFromCalc;$('saveBill').onclick=saveRecord;$('shareBill').onclick=share;$('printBill').onclick=()=>window.print();$('clearBill').onclick=()=>{if(confirm('Clear current bill?')){$('customer').value='';$('mobile').value='';rows=[{desc:'',amount:''}];renderRows()}};$('clearHistory').onclick=()=>{if(confirm('Delete all saved records?')){records=[];persist();renderHistory();toast('History cleared')}};$('applySettings').onclick=()=>setSettings(true);$('exportData').onclick=exportData;$('currency').onchange=updateTotal;
+$('billDate').value=new Date().toISOString().slice(0,10);$('currency').value='INR';renderRows();renderHistory();setSettings(false);live();
 })();
 </script><script>
 (function(){
@@ -1114,4 +1218,365 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('beforeunload', saveAppState);
 })();
 </script>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  let viewIdx = -1; // -1 = live current bill
+
+  function getSavedRecords(){
+    try { return JSON.parse(localStorage.getItem('digiCalcProV3') || '[]'); } catch(e){ return []; }
+  }
+
+  function renderPreviewByIndex(){
+    const recs = getSavedRecords();
+    const lbl = $('ppIndexLabel');
+    const ppBiz = $('ppBusiness');
+    const ppMeta = $('ppMeta');
+    const ppItems = $('ppItems');
+    const ppTotal = $('ppTotal');
+    const ppWords = $('ppWords');
+
+    if (viewIdx < 0 || !recs.length || viewIdx >= recs.length) {
+      viewIdx = -1;
+      if (lbl) lbl.textContent = 'LIVE';
+      return; // leave live preview updated by normal handler
+    }
+
+    const r = recs[viewIdx];
+    if (lbl) lbl.textContent = (viewIdx + 1) + ' / ' + recs.length;
+    if (ppBiz) ppBiz.textContent = ($('receiptHeading')?.value || $('businessName')?.value || 'DIGI CALCULATOR PREMIUM').trim();
+    if (ppMeta) ppMeta.textContent = [r.name || 'Saved Note', r.date || ''].filter(Boolean).join(' · ');
+    if (ppItems) {
+      const rrows = Array.isArray(r.rows) ? r.rows : [];
+      let htmlRows = '';
+      rrows.forEach(item => {
+        const desc = (item.desc || 'Item').trim();
+        const num = parseFloat(item.amount) || 0;
+        const sign = num < 0 ? '− ' : '+ ';
+        htmlRows += '<div style="display:flex;justify-content:space-between;gap:8px;padding:1px 0"><span>' +
+          desc.replace(/</g,'&lt;') + '</span><span style="white-space:nowrap;font-weight:700">' +
+          sign + Math.abs(num).toFixed(2) + '</span></div>';
+      });
+      ppItems.innerHTML = htmlRows || '<div style="color:#888;font-size:11px">No items.</div>';
+    }
+    if (ppTotal) ppTotal.textContent = (Number(r.total)||0).toFixed(2) + ' ' + (r.currency || 'INR');
+    if (ppWords) ppWords.textContent = (r.name || 'Saved Note');
+  }
+
+  window.showPreviewForNote = function(idx) {
+    viewIdx = idx;
+    renderPreviewByIndex();
+  };
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const prevBtn = $('ppPrevBtn');
+    const nextBtn = $('ppNextBtn');
+    if (prevBtn) {
+      prevBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const recs = getSavedRecords();
+        if (!recs.length) return;
+        if (viewIdx === -1) viewIdx = 0;
+        else if (viewIdx > 0) viewIdx--;
+        else viewIdx = -1;
+        renderPreviewByIndex();
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const recs = getSavedRecords();
+        if (!recs.length) return;
+        if (viewIdx === -1) viewIdx = 0;
+        else if (viewIdx < recs.length - 1) viewIdx++;
+        else viewIdx = -1;
+        renderPreviewByIndex();
+      });
+    }
+  });
+})();
+</script>
+
+<script>
+(function(){
+  const closeNotesBtn = document.getElementById('closeNotesPanelBtn');
+  if (closeNotesBtn) {
+    closeNotesBtn.addEventListener('click', () => {
+      const appEl = document.querySelector('.app');
+      if (appEl) appEl.classList.remove('bill-open');
+      const calcEl = document.querySelector('.calc');
+      if (calcEl) calcEl.scrollIntoView({ behavior: 'auto', block: 'start' });
+    });
+  }
+})();
+</script>
+
+
+<script>
+(function(){
+  const upBtn = document.getElementById('ppUpToDetailsBtn');
+  if (upBtn) {
+    upBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const bp = document.getElementById('billPanel');
+      if (bp) bp.scrollIntoView({ behavior: 'auto', block: 'start' });
+    });
+  }
+})();
+</script>
+
+
+<!-- Reminder Setup Modal -->
+<div id="reminderModal" style="display:none;position:fixed;inset:0;z-index:10001;background:rgba(5,10,18,0.88);align-items:center;justify-content:center;padding:16px">
+  <div style="width:100%;max-width:360px;background:linear-gradient(145deg,#1b2a3e,#0e1724);border:2px solid #d6b56e;border-radius:16px;padding:16px;color:#f8f2e5;box-shadow:0 16px 40px #000c">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3 style="margin:0;font-size:15px;color:#f5d787;letter-spacing:.5px">🔔 SET REMINDER</h3>
+      <button type="button" id="remCloseBtn" style="background:transparent;border:none;color:#ff4d57;font-size:22px;font-weight:900;cursor:pointer">✕</button>
+    </div>
+    <div id="remNoteTitle" style="font-size:15.5px;line-height:1.4;color:#fff3a1;background:rgba(15,23,42,0.7);border:1px solid #d6b56e;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-weight:800"></div>
+    <div style="display:grid;gap:9px">
+      <div>
+        <label style="font-size:11px;color:#cbd5e1">Date & Time</label>
+        <input id="remDateTime" type="datetime-local" style="margin-top:4px;background:#0f172a;color:#fff;border:1px solid #d6b56e;border-radius:8px;padding:9px;width:100%">
+      </div>
+      <div>
+        <label style="font-size:11px;color:#cbd5e1">Notify Before (എത്ര സമയം മുന്നേ)</label>
+        <select id="remLeadMin" style="margin-top:4px;background:#0f172a;color:#fff;border:1px solid #d6b56e;border-radius:8px;padding:9px;width:100%">
+          <option value="0">At exact time (കൃത്യ സമയത്ത്)</option>
+          <option value="5">5 minutes before</option>
+          <option value="15">15 minutes before</option>
+          <option value="30">30 minutes before</option>
+          <option value="60">1 hour before</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:11px;color:#cbd5e1">Repeat (ആവർത്തിക്കണോ?)</label>
+        <select id="remRepeat" style="margin-top:4px;background:#0f172a;color:#fff;border:1px solid #d6b56e;border-radius:8px;padding:9px;width:100%">
+          <option value="none">No Repeat (ഒരു തവണ മാത്രം)</option>
+          <option value="1m">Every 1 Minute (ഓരോ 1 മിനിറ്റിലും)</option>
+          <option value="5m">Every 5 Minutes (ഓരോ 5 മിനിറ്റിലും)</option>
+          <option value="15m">Every 15 Minutes (ഓരോ 15 മിനിറ്റിലും)</option>
+          <option value="30m">Every 30 Minutes (ഓരോ 30 മിനിറ്റിലും)</option>
+          <option value="1h">Every 1 Hour (ഓരോ 1 മണിക്കൂറിലും)</option>
+          <option value="2h">Every 2 Hours (ഓരോ 2 മണിക്കൂറിലും)</option>
+          <option value="6h">Every 6 Hours (ഓരോ 6 മണിക്കൂറിലും)</option>
+          <option value="daily">Daily (ദിവസവും)</option>
+          <option value="weekly">Weekly (ആഴ്ചയിൽ)</option>
+          <option value="monthly">Monthly (മാസത്തിൽ)</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">
+      <button type="button" id="remSaveBtn" class="btn gold" style="flex:1 1 140px">🔔 SAVE REMINDER</button>
+      <button type="button" id="remEditNoteBtn" class="btn gray" style="flex:1 1 100px">✏️ EDIT NOTE</button>
+      <button type="button" id="remDeleteBtn" class="btn red" style="display:none">REMOVE</button>
+    </div>
+  </div>
+</div>
+
+<!-- Active Reminders List Modal -->
+<div id="remListModal" style="display:none;position:fixed;inset:0;z-index:10002;background:rgba(5,10,18,0.88);align-items:center;justify-content:center;padding:16px">
+  <div style="width:100%;max-width:360px;background:linear-gradient(145deg,#1b2a3e,#0e1724);border:2px solid #d6b56e;border-radius:16px;padding:16px;color:#f8f2e5;box-shadow:0 16px 40px #000c;max-height:80vh;overflow-y:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3 style="margin:0;font-size:15px;color:#f5d787;letter-spacing:.5px">🔔 REMINDERS</h3>
+      <button type="button" id="remListCloseBtn" style="background:transparent;border:none;color:#ff4d57;font-size:22px;font-weight:900;cursor:pointer">✕</button>
+    </div>
+    <div id="remListBody" style="display:grid;gap:8px"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  let activeNoteIdx = -1;
+
+  function loadRecs(){
+    try { return JSON.parse(localStorage.getItem('digiCalcProV3') || '[]'); } catch(e){ return []; }
+  }
+  function saveRecs(recs){
+    try { localStorage.setItem('digiCalcProV3', JSON.stringify(recs)); } catch(e){}
+  }
+
+  function updateTopBell(){
+    const recs = loadRecs();
+    const withRem = recs.filter(r => r.reminder && r.reminder.datetime);
+    const bellBtn = $('topReminderBell');
+    const badge = $('topBellBadge');
+    if (!bellBtn) return;
+    if (withRem.length > 0) {
+      bellBtn.style.display = 'inline-flex';
+      bellBtn.classList.add('bell-ringing');
+      if (badge) badge.textContent = withRem.length;
+    } else {
+      bellBtn.style.display = 'none';
+      bellBtn.classList.remove('bell-ringing');
+      if (badge) badge.textContent = '';
+    }
+  }
+  window.updateTopBell = updateTopBell;
+
+  function requestNotifPermission(){
+    if ('Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission().catch(() => {});
+    }
+  }
+
+  function triggerNotification(title, body){
+    if ('serviceWorker' in navigator && 'Notification' in window && Notification.permission === 'granted') {
+      navigator.serviceWorker.ready.then(reg => {
+        reg.showNotification(title, {
+          body,
+          icon: './icons/icon-192.png',
+          badge: './icons/icon-192.png',
+          vibrate: [200, 100, 200]
+        });
+      }).catch(() => {
+        new Notification(title, { body, icon: './icons/icon-192.png' });
+      });
+    } else if ('Notification' in window && Notification.permission === 'granted') {
+      new Notification(title, { body, icon: './icons/icon-192.png' });
+    }
+    try { alert('🔔 REMINDER: ' + title + '\n' + body); } catch(e){}
+  }
+
+  function checkDueReminders(){
+    const recs = loadRecs();
+    const now = Date.now();
+    let changed = false;
+    recs.forEach(r => {
+      if (!r.reminder || !r.reminder.datetime) return;
+      const targetMs = new Date(r.reminder.datetime).getTime();
+      const leadMs = (Number(r.reminder.leadMin) || 0) * 60000;
+      const fireAt = targetMs - leadMs;
+      if (now >= fireAt && !r.reminder.fired) {
+        triggerNotification(r.name || 'Calculation Reminder', 'Total: ' + (r.total || 0) + ' ' + (r.currency || 'INR'));
+        const intervalMap = {
+          '1m': 60000,
+          '5m': 5*60000,
+          '15m': 15*60000,
+          '30m': 30*60000,
+          '1h': 3600000,
+          '2h': 2*3600000,
+          '6h': 6*3600000,
+          'daily': 86400000,
+          'weekly': 7*86400000
+        };
+        if (intervalMap[r.reminder.repeat]) {
+          const nextDate = new Date(Math.max(now, targetMs) + intervalMap[r.reminder.repeat]);
+          r.reminder.datetime = new Date(nextDate.getTime() - nextDate.getTimezoneOffset()*60000).toISOString().slice(0,16);
+          r.reminder.fired = false;
+        } else if (r.reminder.repeat === 'monthly') {
+          const d = new Date(targetMs); d.setMonth(d.getMonth() + 1);
+          r.reminder.datetime = new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,16);
+          r.reminder.fired = false;
+        } else {
+          r.reminder.fired = true;
+        }
+        changed = true;
+      }
+    });
+    if (changed) { saveRecs(recs); updateTopBell(); }
+  }
+
+  window.openReminderModal = function(idx){
+    const recs = loadRecs();
+    const r = recs[idx];
+    if (!r) return;
+    activeNoteIdx = idx;
+    const modal = $('reminderModal');
+    if ($('remNoteTitle')) { const dList = Array.isArray(r.rows) && r.rows.length ? r.rows.map(x => (x.desc||'Item') + ': ' + (x.amount||0)).join('  |  ') : ''; $('remNoteTitle').innerHTML = '<div>' + (r.name || 'Saved Note') + ' — ' + (r.total || 0) + ' ' + (r.currency || 'INR') + '</div>' + (dList ? '<div style="font-size:12.5px;color:#cbd5e1;margin-top:4px;font-weight:600">' + dList + '</div>' : ''); }
+    const nowPlus = new Date(Date.now() + 3600000);
+    const localIso = new Date(nowPlus.getTime() - nowPlus.getTimezoneOffset()*60000).toISOString().slice(0,16);
+    if ($('remDateTime')) $('remDateTime').value = (r.reminder && r.reminder.datetime) ? r.reminder.datetime : localIso;
+    if ($('remLeadMin')) $('remLeadMin').value = (r.reminder && r.reminder.leadMin !== undefined) ? String(r.reminder.leadMin) : '0';
+    if ($('remRepeat')) $('remRepeat').value = (r.reminder && r.reminder.repeat) ? r.reminder.repeat : 'none';
+    if ($('remDeleteBtn')) $('remDeleteBtn').style.display = (r.reminder && r.reminder.datetime) ? 'inline-block' : 'none';
+    if (modal) modal.style.display = 'flex';
+  };
+
+  function openRemindersList(){
+    const recs = loadRecs();
+    const listBody = $('remListBody');
+    const modal = $('remListModal');
+    if (!listBody || !modal) return;
+    const items = recs.map((r, i) => ({ r, i })).filter(x => x.r.reminder && x.r.reminder.datetime);
+    if (!items.length) {
+      listBody.innerHTML = '<div style="color:#94a3b8;text-align:center;font-size:12px;padding:12px">No active reminders.</div>';
+    } else {
+      listBody.innerHTML = '';
+      items.forEach(({ r, i }) => {
+        const card = document.createElement('div');
+        card.style.cssText = 'background:#0f172a;border:1px solid #d6b56e;border-radius:10px;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:8px';
+        const txt = document.createElement('div');
+        txt.innerHTML = '<b style="font-size:13px;color:#ffe082">' + (r.name||'Note') + ' (' + (r.total||0) + ')</b><div style="font-size:11px;color:#cbd5e1;margin-top:3px">🔔 ' + r.reminder.datetime.replace('T',' ') + (r.reminder.repeat!=='none'?' · '+r.reminder.repeat:'') + '</div>';
+        const edit = document.createElement('button');
+        edit.className = 'btn gray small';
+        edit.textContent = 'EDIT';
+        edit.onclick = () => { modal.style.display = 'none'; window.openReminderModal(i); };
+        card.append(txt, edit);
+        listBody.append(card);
+      });
+    }
+    modal.style.display = 'flex';
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    updateTopBell();
+    setInterval(checkDueReminders, 20000);
+    if ($('topReminderBell')) $('topReminderBell').addEventListener('click', openRemindersList);
+    if ($('remCloseBtn')) $('remCloseBtn').addEventListener('click', () => { $('reminderModal').style.display = 'none'; });
+    if ($('remListCloseBtn')) $('remListCloseBtn').addEventListener('click', () => { $('remListModal').style.display = 'none'; });
+    if ($('remSaveBtn')) {
+      $('remSaveBtn').addEventListener('click', () => {
+        requestNotifPermission();
+        const recs = loadRecs();
+        if (!recs[activeNoteIdx]) return;
+        const dt = $('remDateTime')?.value;
+        if (!dt) return;
+        recs[activeNoteIdx].reminder = {
+          datetime: dt,
+          leadMin: Number($('remLeadMin')?.value || 0),
+          repeat: $('remRepeat')?.value || 'none',
+          fired: false
+        };
+        saveRecs(recs);
+        updateTopBell();
+        $('reminderModal').style.display = 'none';
+        if (typeof renderHistory === 'function') renderHistory();
+        location.reload();
+      });
+    }
+    if ($('remEditNoteBtn')) {
+      $('remEditNoteBtn').addEventListener('click', () => {
+        $('reminderModal').style.display = 'none';
+        const appEl = document.querySelector('.app');
+        if (appEl) appEl.classList.add('bill-open');
+        const recs = loadRecs();
+        const r = recs[activeNoteIdx];
+        if (r) {
+          if ($('customer')) $('customer').value = r.name || '';
+          if ($('billDate')) $('billDate').value = r.date || '';
+          if ($('currency')) $('currency').value = r.currency || 'INR';
+          if ($('mobile')) $('mobile').value = r.mobile || '';
+        }
+        const bp = $('billPanel');
+        if (bp) setTimeout(() => bp.scrollIntoView({ behavior: 'auto', block: 'start' }), 60);
+      });
+    }
+    if ($('remDeleteBtn')) {
+      $('remDeleteBtn').addEventListener('click', () => {
+        const recs = loadRecs();
+        if (!recs[activeNoteIdx]) return;
+        delete recs[activeNoteIdx].reminder;
+        saveRecs(recs);
+        updateTopBell();
+        $('reminderModal').style.display = 'none';
+        location.reload();
+      });
+    }
+  });
+})();
+</script>
+
 </body></html>
