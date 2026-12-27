@@ -1618,22 +1618,37 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       }
     }
     if ($('remTestNotifBtn')) {
-      $('remTestNotifBtn').addEventListener('click', async () => {
+      $('remTestNotifBtn').addEventListener('click', () => {
+        const el = $('remPermStatus');
         if (!('Notification' in window)) {
+          if (el) el.textContent = '⚠️ ഈ ബ്രൗസറിൽ Notification പിന്തുണയില്ല';
           alert('ഈ ബ്രൗസറിൽ Notification പിന്തുണയില്ല.');
           return;
         }
-        try {
-          if (Notification.permission === 'default') {
-            await Notification.requestPermission();
-          }
-        } catch (e) {}
-        updatePermLabel();
-        if (Notification.permission === 'granted') {
+        const fireTestNow = () => {
+          updatePermLabel();
           const nowStr = new Date().toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
           triggerNotification('DIGI CALCULATOR PRO', 'ടെസ്റ്റ് നോട്ടിഫിക്കേഷൻ OK! സമയം: ' + nowStr);
+        };
+        if (Notification.permission === 'granted') {
+          fireTestNow();
         } else if (Notification.permission === 'denied') {
+          updatePermLabel();
           alert('Chrome Settings → Site settings → Notifications → digihub8115.github.io → Allow കൊടുക്കുക.');
+        } else {
+          if (el) el.textContent = '⏳ Permission ചോദിക്കുന്നു... Allow അമർത്തുക';
+          try {
+            Notification.requestPermission(result => {
+              updatePermLabel();
+              if (result === 'granted') {
+                fireTestNow();
+              } else {
+                alert('Notification പെർമിഷൻ: ' + result + '. Chrome-ൽ Allow നൽകിയാൽ മാത്രമേ നോട്ടിഫിക്കേഷൻ വരൂ.');
+              }
+            }).catch(() => {});
+          } catch (e) {
+            updatePermLabel();
+          }
         }
       });
     }
