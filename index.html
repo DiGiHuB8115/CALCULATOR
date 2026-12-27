@@ -638,16 +638,24 @@ function exportData(){const blob=new Blob([JSON.stringify({records,settings:{bus
 $('importData').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data.records))throw Error();records=data.records;persist();renderHistory();if(data.settings){$('businessName').value=data.settings.businessName||'';$('receiptHeading').value=data.settings.receiptHeading||data.settings.businessName||'';$('receiptSubtitleInput').value=data.settings.receiptSubtitleInput||'PAYMENT RECEIPT';$('paymentId').value=data.settings.paymentId||'';$('contactNo').value=data.settings.contactNo||'';setSettings()}toast('Backup restored')}catch{toast('Invalid backup file')}e.target.value=''})
 
 const logoInput=$('logoFile');
-function showLogo(src){
+function showLogo(src,save=true){
+  if(!src)return;
   ['logoPreview','topLogoPreview'].forEach(id=>{const img=$(id);if(img){img.src=src;img.classList.remove('hide')}});
   ['logoPlaceholder','topLogoPlaceholder'].forEach(id=>{const el=$(id);if(el)el.classList.add('hide')});
-  toast('Business logo updated');
+  if(save){
+    try{localStorage.setItem('digiCalcLogoData',src)}catch{}
+    toast('Business logo saved');
+  }
 }
+try{
+  const savedLogo=localStorage.getItem('digiCalcLogoData');
+  if(savedLogo)showLogo(savedLogo,false);
+}catch{}
 logoInput.addEventListener('change',e=>{
   const file=e.target.files&&e.target.files[0];if(!file)return;
   if(!file.type.startsWith('image/')){toast('Please choose an image file');e.target.value='';return}
   const reader=new FileReader();
-  reader.onload=()=>showLogo(reader.result);
+  reader.onload=()=>showLogo(reader.result,true);
   reader.onerror=()=>toast('Unable to read image. Please try again.');
   reader.readAsDataURL(file);
 });
@@ -669,7 +677,7 @@ $('logoShape').addEventListener('change',()=>{
   if($('logoShape').value!=='circle')el.classList.add($('logoShape').value);
 });
 
-document.querySelector('.keys').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;playKeySound();if(b.dataset.num!==undefined)inputNum(b.dataset.num);else if(b.dataset.op)op(b.dataset.op);else switch(b.dataset.action){case'clear':clear();break;case'del':del();break;case'equals':calculate();break;case'memory':memory=Number(current)||0;records.unshift({id:Date.now(),name:'CALCULATION NOTE',date:new Date().toLocaleDateString('en-GB'),total:memory,currency:$('currency').value,rows:[{desc:expression||'Saved amount',amount:String(memory)}],mobile:'',color:noteColors[records.length%noteColors.length]});persist();renderHistory();toast('📌 Saved to Sticky Notes');if(window.innerWidth<=800)setTimeout(()=>{const np=$('notesPanel');if(np)np.scrollIntoView({behavior:'auto',block:'start'})},120);break;case'undo':undo();break;case'redo':redo();break;case'bill':document.querySelector('.app').classList.add('bill-open');$('billPanel').scrollIntoView({behavior:'smooth',block:'start'});break;case'notes':document.querySelector('.app').classList.add('bill-open');setTimeout(()=>{const np=$('notesPanel');if(np)np.scrollIntoView({behavior:'auto',block:'start'})},60);break}});
+document.querySelector('.keys').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;playKeySound();if(b.dataset.num!==undefined)inputNum(b.dataset.num);else if(b.dataset.op)op(b.dataset.op);else switch(b.dataset.action){case'clear':clear();break;case'del':del();break;case'equals':calculate();break;case'memory':memory=Number(current)||0;records.unshift({id:Date.now(),name:'CALCULATION NOTE',date:new Date().toLocaleDateString('en-GB'),total:memory,currency:$('currency').value,rows:[{desc:expression||'Saved amount',amount:String(memory)}],mobile:'',color:noteColors[records.length%noteColors.length]});persist();renderHistory();toast('📌 Saved to Sticky Notes');if(window.innerWidth<=800)setTimeout(()=>{const np=$('notesPanel');if(np)np.scrollIntoView({behavior:'auto',block:'start'})},120);break;case'undo':undo();break;case'redo':redo();break;case'bill':document.querySelector('.app').classList.add('bill-open');$('billPanel').scrollIntoView({behavior:'smooth',block:'start'});break;case'notes':{const curVal=Number(current)||0;if(curVal!==0||expression){memory=curVal;records.unshift({id:Date.now(),name:'CALCULATION NOTE',date:new Date().toLocaleDateString('en-GB'),total:memory,currency:$('currency').value,rows:[{desc:expression||'Saved amount',amount:String(memory)}],mobile:'',color:noteColors[records.length%noteColors.length]});persist();renderHistory();toast('📌 Saved to Sticky Notes');}document.querySelector('.app').classList.add('bill-open');setTimeout(()=>{const np=$('notesPanel');if(np)np.scrollIntoView({behavior:'auto',block:'start'})},60);break;}}});
 document.addEventListener('keydown',e=>{if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))return;if(/^[0-9]$/.test(e.key))inputNum(e.key);else if(e.key==='.')inputNum('.');else if(['+','-','*','/'].includes(e.key))op(e.key);else if(e.key==='Enter'||e.key==='=')calculate();else if(e.key==='Backspace')del();else if(e.key==='Escape')clear();else if(e.key==='ArrowLeft')undo();else if(e.key==='ArrowRight')redo()});
 $('addRow').onclick=()=>addRow();$('useCalc').onclick=billFromCalc;$('saveBill').onclick=saveRecord;$('shareBill').onclick=share;$('printBill').onclick=()=>window.print();$('clearBill').onclick=()=>{if(confirm('Clear current bill?')){$('customer').value='';$('mobile').value='';rows=[{desc:'',amount:''}];renderRows()}};$('clearHistory').onclick=()=>{if(confirm('Delete all saved records?')){records=[];persist();renderHistory();toast('History cleared')}};$('applySettings').onclick=setSettings;$('exportData').onclick=exportData;$('currency').onchange=updateTotal;
 $('billDate').value=new Date().toISOString().slice(0,10);$('currency').value='INR';renderRows();renderHistory();setSettings();live();
@@ -1015,6 +1023,95 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       }
     });
   }
+})();
+</script>
+
+<script>
+(function(){
+  const STATE_KEY = 'digiCalcAppStateV27';
+  const $ = id => document.getElementById(id);
+
+  function saveAppState(){
+    try {
+      const trs = [...document.querySelectorAll('#billRows tr')];
+      const billRows = trs.map(tr => {
+        const ins = tr.querySelectorAll('input');
+        return { desc: ins[0]?.value || '', amount: ins[1]?.value || '' };
+      });
+      const state = {
+        display: $('display')?.textContent || '0',
+        expr: $('expr')?.textContent || '',
+        customer: $('customer')?.value || '',
+        mobile: $('mobile')?.value || '',
+        billDate: $('billDate')?.value || '',
+        currency: $('currency')?.value || 'INR',
+        businessName: $('businessName')?.value || '',
+        receiptHeading: $('receiptHeading')?.value || '',
+        receiptSubtitleInput: $('receiptSubtitleInput')?.value || '',
+        paymentId: $('paymentId')?.value || '',
+        contactNo: $('contactNo')?.value || '',
+        logoShape: $('logoShape')?.value || 'circle',
+        billRows
+      };
+      localStorage.setItem(STATE_KEY, JSON.stringify(state));
+    } catch(e){}
+  }
+
+  function restoreAppState(){
+    try {
+      const raw = localStorage.getItem(STATE_KEY);
+      if (!raw) return;
+      const state = JSON.parse(raw);
+      if (state.customer && $('customer')) $('customer').value = state.customer;
+      if (state.mobile && $('mobile')) $('mobile').value = state.mobile;
+      if (state.billDate && $('billDate')) $('billDate').value = state.billDate;
+      if (state.currency && $('currency')) $('currency').value = state.currency;
+      if (state.businessName && $('businessName')) $('businessName').value = state.businessName;
+      if (state.receiptHeading && $('receiptHeading')) $('receiptHeading').value = state.receiptHeading;
+      if (state.receiptSubtitleInput && $('receiptSubtitleInput')) $('receiptSubtitleInput').value = state.receiptSubtitleInput;
+      if (state.paymentId && $('paymentId')) $('paymentId').value = state.paymentId;
+      if (state.contactNo && $('contactNo')) $('contactNo').value = state.contactNo;
+      if (state.logoShape && $('logoShape')) {
+        $('logoShape').value = state.logoShape;
+        const lh = $('logoHold');
+        if (lh) {
+          lh.classList.remove('rounded','square','diamond');
+          if (state.logoShape !== 'circle') lh.classList.add(state.logoShape);
+        }
+      }
+      if ($('receiptBusinessName')) $('receiptBusinessName').textContent = state.receiptHeading || state.businessName || 'DIGI CALCULATOR PREMIUM';
+      if ($('receiptSubtitle')) $('receiptSubtitle').textContent = state.receiptSubtitleInput || 'PAYMENT RECEIPT';
+      if ($('paymentDetails')) $('paymentDetails').textContent = [state.paymentId, state.contactNo].filter(Boolean).join(' · ') || 'No payment details added';
+
+      if (state.display && $('display')) $('display').textContent = state.display;
+      if (state.expr && $('expr')) $('expr').textContent = state.expr;
+
+      if (Array.isArray(state.billRows) && state.billRows.length) {
+        const body = $('billRows');
+        if (body) {
+          const existing = [...body.querySelectorAll('tr')];
+          if (existing.length === state.billRows.length) {
+            existing.forEach((tr, i) => {
+              const ins = tr.querySelectorAll('input');
+              if (ins[0]) ins[0].value = state.billRows[i].desc || '';
+              if (ins[1]) ins[1].value = state.billRows[i].amount || '';
+            });
+          }
+        }
+      }
+    } catch(e){}
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(restoreAppState, 120);
+  });
+  document.addEventListener('input', () => setTimeout(saveAppState, 80));
+  document.addEventListener('change', () => setTimeout(saveAppState, 80));
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('button')) setTimeout(saveAppState, 120);
+  });
+  window.addEventListener('pagehide', saveAppState);
+  window.addEventListener('beforeunload', saveAppState);
 })();
 </script>
 </body></html>
