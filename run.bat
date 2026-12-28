@@ -1,0 +1,13 @@
+@echo off
+title DIGI CALCULATOR PRO
+where msedge >nul 2>&1
+if %errorlevel%==0 (
+    start msedge --app="file:///%~dp0index.html" --window-size=404,740
+    exit
+)
+where chrome >nul 2>&1
+if %errorlevel%==0 (
+    start chrome --app="file:///%~dp0index.html" --window-size=404,740
+    exit
+)
+start "" "%~dp0index.html"
