@@ -21,7 +21,7 @@
   --amber:#e99c32;
 }
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;min-height:100vh;font-family:Inter,system-ui,Arial,sans-serif;background:#25384e;color:#142235;overflow-x:hidden}
+html,body{margin:0;padding:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:Inter,system-ui,Arial,sans-serif;background:#25384e;color:#142235;overflow:hidden}
 
 
 /* Hide all scrollbars completely on both mobile & desktop */
@@ -48,10 +48,12 @@ html,body{scrollbar-width:none!important;-ms-overflow-style:none!important;overf
   width:388px;
   max-width:100%;
   min-width:0;
-  min-height:100vh;
+  height:700px;
+  max-height:100vh;
   display:flex;
   flex-direction:column;
   justify-content:space-between;
+  overflow:hidden;
 }
 
 /* Header Bar: Draggable in PWA Window Controls Overlay + Compact Title that never touches solar panel */
@@ -679,7 +681,7 @@ function playKeySound(){
 let current='0',first=null,operator=null,waiting=false,expression='',tapeTokens=[],memory=0,steps=[],stepIndex=-1;
 let records=[];try{records=JSON.parse(localStorage.getItem('digiCalcProV3')||'[]')}catch{}
 const noteColors=['#fff09a','#fbcfe8','#bae6fd','#bbf7d0','#fed7aa'];
-let rows=[{desc:'',amount:''}];let calcReceiptRow=0;let calcReceiptActive=true;const fmt=n=>Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:6});const currencyLocale={INR:'en-IN',AED:'en-AE',USD:'en-US',SAR:'en-SA',GBP:'en-GB',EUR:'de-DE',QAR:'en-QA',KWD:'en-KW',OMR:'en-OM',BHD:'en-BH',LKR:'en-LK',BDT:'en-BD'};const money=n=>{const c=$('currency')?.value||'INR';try{return new Intl.NumberFormat(currencyLocale[c]||'en-IN',{style:'currency',currency:c,currencyDisplay:'symbol',minimumFractionDigits:2,maximumFractionDigits:3}).format(Number(n)||0)}catch{return c+' '+Number(n||0).toFixed(2)}};
+let rows=[{desc:'',amount:''}];let calcReceiptRow=0;let calcReceiptActive=true;const fmt=n=>{if(n===''||n===null||n===undefined)return '0';const s=String(n);if(s==='Error'||s==='NaN')return s;const neg=s.startsWith('-');const clean=neg?s.slice(1):s;const parts=clean.split('.');const intPart=parts[0]||'0';const formattedInt=Number(intPart).toLocaleString('en-IN');return parts.length>1?(neg?'-':'')+formattedInt+'.'+parts[1]:(neg?'-':'')+formattedInt;};const currencyLocale={INR:'en-IN',AED:'en-AE',USD:'en-US',SAR:'en-SA',GBP:'en-GB',EUR:'de-DE',QAR:'en-QA',KWD:'en-KW',OMR:'en-OM',BHD:'en-BH',LKR:'en-LK',BDT:'en-BD'};const money=n=>{const c=$('currency')?.value||'INR';try{return new Intl.NumberFormat(currencyLocale[c]||'en-IN',{style:'currency',currency:c,currencyDisplay:'symbol',minimumFractionDigits:2,maximumFractionDigits:3}).format(Number(n)||0)}catch{return c+' '+Number(n||0).toFixed(2)}};
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2100)}
 async function copyWords(el){
  const text=(el?.textContent||'').replace(/\s*· TAP TO COPY\s*/i,'').trim();if(!text)return;
